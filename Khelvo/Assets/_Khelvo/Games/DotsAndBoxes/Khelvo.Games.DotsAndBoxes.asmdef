@@ -1,0 +1,10 @@
+{
+    "name": "Khelvo.Games.DotsAndBoxes",
+    "rootNamespace": "Khelvo.Games.DotsAndBoxes",
+    "references": [
+        "Khelvo.Core",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": false
+}

@@ -5,6 +5,7 @@
         "Khelvo.Core",
         "Khelvo.App",
         "Khelvo.Games.NumberMerge",
+        "Khelvo.Games.DotsAndBoxes",
         "Khelvo.Games.HandCricket",
         "Khelvo.Games.TowerStack",
         "UnityEngine.UI",
