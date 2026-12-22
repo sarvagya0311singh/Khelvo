@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.GameCatalogue
   games:
   - {fileID: 11400000, guid: 5a74bff0d35464def8a7074793ad6daf, type: 2}
+  - {fileID: 11400000, guid: e7eb57c647a254b778fe382608410d8b, type: 2}
