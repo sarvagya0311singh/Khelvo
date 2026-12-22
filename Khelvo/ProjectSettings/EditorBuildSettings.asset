@@ -11,5 +11,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Khelvo/Scenes/Home.unity
     guid: 33bf57a817eb7472eaac74202ca3adba
+  - enabled: 1
+    path: Assets/_Khelvo/Scenes/GameShell.unity
+    guid: 3a74bbd5a6a4945ee8438ef3cb3fc518
+  - enabled: 1
+    path: Assets/_Khelvo/Games/NumberMerge/NumberMerge.unity
+    guid: 7972d46cec3f74820ad463a2406d2c97
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

@@ -1,28 +1,71 @@
 using Khelvo.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Khelvo.App
 {
-    /// <summary>Applies the shared theme to Home and shows the app version.</summary>
+    /// <summary>Shows a card for each game in the catalogue, plus settings and the exit question.</summary>
     public sealed class HomeScreen : MonoBehaviour
     {
-        [SerializeField] private KhelvoTheme theme;
-        [SerializeField] private Image background;
-        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private GameCatalogue catalogue;
+        [SerializeField] private GameCard cardPrefab;
+        [SerializeField] private RectTransform cardList;
         [SerializeField] private TMP_Text versionText;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private SettingsPanel settingsPanel;
+        [SerializeField] private GameObject exitDialog;
+        [SerializeField] private Button exitButton;
+        [SerializeField] private Button stayButton;
+
+        private bool isOpeningGame;
 
         private void Awake()
         {
-            background.color = theme.BackgroundColor;
-
-            titleText.color = theme.TitleColor;
-            titleText.fontSize = theme.TitleFontSize;
-
-            versionText.color = theme.SecondaryTextColor;
-            versionText.fontSize = theme.CaptionFontSize;
             versionText.text = $"v{Application.version}";
+            settingsPanel.Close();
+            exitDialog.SetActive(false);
+
+            settingsButton.onClick.AddListener(settingsPanel.Open);
+            exitButton.onClick.AddListener(Application.Quit);
+            stayButton.onClick.AddListener(() => exitDialog.SetActive(false));
+
+            foreach (GameDefinition game in catalogue.Games)
+            {
+                GameDefinition chosen = game;
+                GameCard card = Instantiate(cardPrefab, cardList);
+                card.Show(game, AppSession.Profile.GetBestScore(game.Id), () => OpenGame(chosen));
+            }
+        }
+
+        private void Update()
+        {
+            if (!BackInput.WasPressed)
+            {
+                return;
+            }
+
+            if (settingsPanel.IsOpen)
+            {
+                settingsPanel.Close();
+            }
+            else
+            {
+                exitDialog.SetActive(!exitDialog.activeSelf);
+            }
+        }
+
+        private void OpenGame(GameDefinition game)
+        {
+            if (isOpeningGame)
+            {
+                return;
+            }
+
+            isOpeningGame = true;
+            AppSession.SelectedGame = game;
+            SceneManager.LoadScene(SceneNames.GameShell);
         }
     }
 }

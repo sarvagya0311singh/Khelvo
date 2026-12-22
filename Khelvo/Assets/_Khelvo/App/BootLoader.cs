@@ -7,13 +7,12 @@ namespace Khelvo.App
     public sealed class BootLoader : MonoBehaviour
     {
         private const int TargetFrameRate = 60;
-        private const string HomeSceneName = "Home";
 
         private void Start()
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TargetFrameRate;
-            SceneManager.LoadScene(HomeSceneName);
+            SceneManager.LoadScene(SceneNames.Home);
         }
     }
 }

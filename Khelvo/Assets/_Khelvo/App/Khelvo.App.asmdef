@@ -3,6 +3,7 @@
     "rootNamespace": "Khelvo.App",
     "references": [
         "Khelvo.Core",
+        "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],
