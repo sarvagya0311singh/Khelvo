@@ -5,7 +5,7 @@ One Android app with many short mini games. Offline, portrait, for players aged 
 - **Launch games:** Number Merge, Hand Cricket (vs CPU), Tower Stack, Dots and Boxes (vs CPU).
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** project setup only. No games, ads, purchases, analytics, login, coins or online features yet.
+- **Status:** shared game system and Number Merge are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -56,6 +56,47 @@ Our files go in `Khelvo/Assets/_Khelvo/`:
 - Screens use a Canvas that scales from 1080 x 1920, with content under Unity's `SafeArea` component with all four edges on.
 - Use the new Input System only.
 
+## How the app fits together
+
+Scenes: `Boot` opens `Home`. `Home` shows a card for each game in `Settings/GameCatalogue.asset`. Tapping a card opens `GameShell`, which loads the game's own scene next to it.
+
+`GameShell` gives every game the top bar, pause menu, result screen, back button, auto-pause and best score. It knows only the game contract, never a particular game.
+
+### Game contract
+
+Every game has one component that inherits `Khelvo.Core.MiniGame`.
+
+| The app calls | The game fills in |
+|---|---|
+| `StartGame(context)` | `OnStartGame()`: load a save or start new |
+| `PauseGame()` / `ResumeGame()` | `OnPauseGame()` / `OnResumeGame()` |
+| `RestartGame()` | `OnRestartGame()`: always a new match |
+| `QuitGame()` | `OnQuitGame()`: save an unfinished match |
+| `HandleBack()` | Return true if the game closed its own message |
+
+- The game calls `SetScore(score)` when the score changes, and `Finish(outcome)` once at the end (`Win`, `Lose` or `Draw`).
+- Use `OnTick()`, not Unity's `Update()`. It runs only while playing. `PlaySeconds` counts by itself.
+- `Context` gives the game its save slot, light vibration, first-time hint flag and CPU difficulty (always Medium until there is a screen to choose it).
+- Keep rules in plain C# with no Unity code, and take random numbers through `IRandomSource` so tests can control them.
+- Put `TapGuard` on messages that can appear while the player is still tapping or swiping.
+
+### Saves
+
+- `SaveStore` writes small JSON files with a version number, and keeps the previous copy as a backup. A damaged file is renamed to `.damaged` and ignored.
+- When a game's saved fields change, raise its save version and pass an `upgrade` function to `Context.Save.TryLoad`.
+- Always pass an `isValid` check too.
+- `PlayerProfile` holds settings, best scores and seen hints.
+
+### How to add a new game
+
+1. Make `Games/<Name>/` with `Khelvo.Games.<Name>.asmdef`, which references `Khelvo.Core` and any Unity packages it needs.
+2. Write the rules in plain C#, with tests in `Tests/EditMode/`. Add the new assembly to `Khelvo.Tests.EditMode.asmdef`.
+3. Write a class that inherits `MiniGame`.
+4. Make the scene `Games/<Name>/<Name>.unity` with exactly one `MiniGame`. Leave the top 220 units of the safe area free for the top bar. Do not add an `EventSystem` or `AudioListener`, because `GameShell` has them. Add a camera only if the game draws outside a Canvas.
+5. Create its definition with **Create > Khelvo > Game Definition**. Never change the `id` after release.
+6. Add the definition to `Settings/GameCatalogue.asset`, and the scene to the build's scene list.
+7. Run the tests. `GameCatalogueTests` reports anything missed in steps 4 to 6.
+
 ## Commands
 
 Run these from this folder.
@@ -98,3 +139,6 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Removed 12 unused template packages and the template's sample files.
 - **2026-12-22:** Use Unity's built-in `SafeArea` component instead of our own.
 - **2026-12-22:** Colours and sizes in the theme are placeholders. The visual style is not decided.
+- **2026-12-22:** Number Merge counts as a win once 2048 is reached, even if the player keeps going and gets stuck later.
+- **2026-12-22:** Vibration uses Android's light touch feedback, which needs no permission and follows the phone's own setting.
+- **2026-12-22:** Avoid static fields. Unity 6.7 warns about them because Play mode does not reset them. Where one is needed, use `[AutoStaticsCleanup]`, as in `AppSession`.
