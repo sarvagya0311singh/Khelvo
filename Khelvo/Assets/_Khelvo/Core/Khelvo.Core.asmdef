@@ -1,6 +1,9 @@
 {
     "name": "Khelvo.Core",
     "rootNamespace": "Khelvo.Core",
-    "references": [],
+    "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
     "autoReferenced": false
 }
