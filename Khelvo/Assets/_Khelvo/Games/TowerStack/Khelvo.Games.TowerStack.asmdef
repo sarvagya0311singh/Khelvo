@@ -1,0 +1,11 @@
+{
+    "name": "Khelvo.Games.TowerStack",
+    "rootNamespace": "Khelvo.Games.TowerStack",
+    "references": [
+        "Khelvo.Core",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": false
+}

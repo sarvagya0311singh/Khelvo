@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d02dab857c4842bc9138d7336736662, type: 3}
+  m_Name: TowerStackSettings
+  m_EditorClassIdentifier: Khelvo.Games.TowerStack::Khelvo.Games.TowerStack.TowerStackSettings
+  rules:
+    areaWidth: 10
+    startWidth: 5
+    startSpeed: 3
+    speedPerBlock: 0.03
+    maxSpeed: 9
+    perfectTolerance: 0.18
+    regrowWidth: 0.25
+    perfectsToRegrow: 3
+  dropSeconds: 0.12
+  missSeconds: 0.7
+  countdownSeconds: 3
+  blockHeight: 0.8
+  perfectMessageSeconds: 0.8
