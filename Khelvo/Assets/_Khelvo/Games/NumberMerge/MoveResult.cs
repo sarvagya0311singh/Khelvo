@@ -6,7 +6,7 @@ namespace Khelvo.Games.NumberMerge
     /// <summary>Everything that happened in one move.</summary>
     public sealed class MoveResult
     {
-        public static readonly MoveResult NothingMoved =
+        public static MoveResult NothingMoved =>
             new MoveResult(false, Array.Empty<TileMove>(), 0, -1);
 
         public MoveResult(bool moved, IReadOnlyList<TileMove> tileMoves, int scoreGained, int newTileCell)
