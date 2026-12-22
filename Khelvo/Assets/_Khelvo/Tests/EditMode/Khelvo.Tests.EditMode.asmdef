@@ -3,6 +3,9 @@
     "rootNamespace": "Khelvo.Tests",
     "references": [
         "Khelvo.Core",
+        "Khelvo.App",
+        "Khelvo.Games.NumberMerge",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
