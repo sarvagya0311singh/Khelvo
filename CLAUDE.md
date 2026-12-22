@@ -5,7 +5,7 @@ One Android app with many short mini games. Offline, portrait, for players aged 
 - **Launch games:** Number Merge, Hand Cricket (vs CPU), Tower Stack, Dots and Boxes (vs CPU).
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** shared game system, Number Merge, Hand Cricket and Tower Stack are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
+- **Status:** shared game system and all four launch games are built, with a plain look (Git tag `base-games-complete`). See "Known issues". No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -106,6 +106,16 @@ Hand Cricket is the example to follow. All of this is plain C#.
 - Prove it with tests: the CPU's pick must be the same whatever the player picks.
 - Run a simulation for each difficulty. Hand Cricket's writes `Khelvo/Logs/hand-cricket-win-rates.md` every time the tests run.
 
+**When the CPU has to think for longer**, follow Dots and Boxes:
+
+- Think in the background with `Task.Run`, on a copy of the board (`CpuView`). Check for the answer in `OnTick()`, so the screen never freezes.
+- Give the thinking a time limit (`ThinkingLimit`) and always have a sensible move ready. Hard stops at 0.4 seconds.
+- Create the CPU and its random numbers once per match, so an old match can never disturb a new one.
+- Save the chosen move before it is played.
+- `HardCpu` takes free boxes, searches the rest of the match when 30 or fewer lines are left, and before that plays quick practice games. `BoardReader` understands chains and loops.
+- `DotsCpuTests` compares Hard with a slow search that tries everything. Run it after any change to the CPU.
+- CPU against CPU is written to `Khelvo/Logs/dots-and-boxes-results.md` every time the tests run.
+
 ### How a real-time game works
 
 Tower Stack is the example to follow. Use this for any game where the moment of a tap matters.
@@ -137,6 +147,29 @@ Tower Stack is the example to follow. Use this for any game where the moment of 
 5. Create its definition with **Create > Khelvo > Game Definition**. Never change the `id` after release.
 6. Add the definition to `Settings/GameCatalogue.asset`, and the scene to the build's scene list.
 7. Run the tests. `GameCatalogueTests` reports anything missed in steps 4 to 6.
+
+## Known issues and unfinished items
+
+**All games**
+- The look is plain and temporary. There is no sound yet, but Settings already has a Sound switch.
+- The real back gesture, vibration, tablets and folding phones have not been tested on a device.
+- "Best" in the top bar and on Home is always the highest score, so it means different things: points, runs, height, or boxes in one match.
+- `ChoiceButton` and `MessageDialog` exist in both Hand Cricket and Dots and Boxes. Move them to `Core` if a third game needs them.
+- The APK is a development build signed with the debug key. A release build has not been made.
+- The Editor sometimes changes `Assets/TextMesh Pro/.../LiberationSans SDF.asset` by itself. Do not commit that change.
+
+**Number Merge:** nothing known.
+
+**Hand Cricket:** the winning streak and win counts show only on the setup screen.
+
+**Tower Stack**
+- The height shows twice, in the top bar and in large numbers.
+- The best perfect streak of all time is saved but not shown.
+- Continuing once after a miss is ready in the rules, but nothing uses it.
+
+**Dots and Boxes**
+- Hard's thinking time has been measured only on a computer. The time limit applies on phones too, but a slow phone plays fewer practice games, so Hard may be slightly weaker there.
+- "Best" does not say which board size it came from.
 
 ## Commands
 
@@ -187,3 +220,5 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Hand Cricket's match and record share one save file, so a finished match is removed and counted in one step.
 - **2026-12-22:** Tower Stack starts at speed 3 (+0.03 per block) with a perfect tolerance of 0.18. The first idea (4, +0.06 and 0.15) gave the 40 ms pretend player only about 31 seconds.
 - **2026-12-22:** Tower Stack does not ask "Are you sure?" before Restart or Home. Restart throws the current tower away but keeps the records.
+- **2026-12-22:** Dots and Boxes keeps one winning streak across all difficulties and boards. Restarting counts as a loss once the player has drawn a line. The first turn alternates after every counted match.
+- **2026-12-22:** Dots and Boxes has its own copies of two small Hand Cricket screen classes, so that Hand Cricket stayed unchanged.
