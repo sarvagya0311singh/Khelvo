@@ -13,16 +13,62 @@ MonoBehaviour:
   m_Name: TowerStackSettings
   m_EditorClassIdentifier: Khelvo.Games.TowerStack::Khelvo.Games.TowerStack.TowerStackSettings
   rules:
-    areaWidth: 10
-    startWidth: 5
-    startSpeed: 3
-    speedPerBlock: 0.03
-    maxSpeed: 9
-    perfectTolerance: 0.18
-    regrowWidth: 0.25
-    perfectsToRegrow: 3
-  dropSeconds: 0.12
-  missSeconds: 0.7
-  countdownSeconds: 3
-  blockHeight: 0.8
-  perfectMessageSeconds: 0.8
+    startSize: 3
+    range: 4.8
+    startSpeed: 3.4
+    speedPerLevel: 0.055
+    lastFasterLevel: 70
+    perfectTolerance: 0.12
+    perfectsToGrow: 3
+    growth: 0.16
+    maxPerfectBonus: 5
+  camera:
+    halfHeight: 5.6
+    leastHalfWidth: 6.4
+    elevation: 0.6
+    distance: 300
+    orbitSpeed: 0.28
+    startFocus: -1.5
+    turnEase: 4
+    followEase: 3.2
+    revealEase: 2.2
+    focusBelowTop: 1.4
+    tallScreenShift: 0.35
+    revealBottom: -3
+    revealMargin: 2.4
+    shakeFade: 1.4
+  slabs:
+    height: 0.55
+    colors:
+    - {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.27058825, a: 1}
+    - {r: 1, g: 0.78431374, b: 0.34117648, a: 1}
+    - {r: 0.23921569, g: 1, b: 0.77254903, a: 1}
+    - {r: 0.3529412, g: 0.81960785, b: 1, a: 1}
+    - {r: 0.60784316, g: 0.41960785, b: 1, a: 1}
+    levelsPerColor: 7
+    pedestalHeight: 14
+    floorBelowPedestalTop: 4
+  sky:
+    stops:
+    - level: 0
+      bottom: {r: 0.23137255, g: 0.07058824, b: 0.2509804, a: 1}
+      top: {r: 0.050980393, g: 0.03529412, b: 0.09803922, a: 1}
+    - level: 18
+      bottom: {r: 0.17254902, g: 0.08627451, b: 0.3372549, a: 1}
+      top: {r: 0.043137256, g: 0.03137255, b: 0.1254902, a: 1}
+    - level: 40
+      bottom: {r: 0.07450981, g: 0.16470589, b: 0.32156864, a: 1}
+      top: {r: 0.02745098, g: 0.019607844, b: 0.050980393, a: 1}
+    - level: 75
+      bottom: {r: 0.11372549, g: 0.050980393, b: 0.21176471, a: 1}
+      top: {r: 0.007843138, g: 0.003921569, b: 0.023529412, a: 1}
+    glowAtGround: 0.42
+    glowHighUp: 0.08
+    glowFadeLevels: 60
+    starsAtGround: 0.25
+    starLevels: 45
+    scrollPerUnit: 0.012
+  ignoreTapsAtStart: 0.2
+  resultDelay: 1.1
+  countdown: 3

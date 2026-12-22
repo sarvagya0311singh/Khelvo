@@ -3,22 +3,26 @@ using Khelvo.Core;
 
 namespace Khelvo.Games.TowerStack
 {
-    /// <summary>Everything Tower Stack saves: the all-time records and the unfinished game.</summary>
+    /// <summary>Everything Sky Stack saves: the all-time records and the unfinished game.</summary>
     [Serializable]
     public sealed class TowerSave
     {
-        public const int Version = 1;
+        /// <summary>Version 1 was the old 2D Tower Stack. Its rules were different.</summary>
+        public const int Version = 2;
 
+        public int bestScore;
         public int bestHeight;
-        public int bestPerfectStreak;
+        public int bestStreak;
         public bool hasGame;
         public TowerState game;
+
+        private bool IsValid => bestScore >= 0 && bestHeight >= 0 && bestStreak >= 0;
 
         /// <summary>Loads the save, or starts a fresh one. If only the game is damaged, the records are kept.</summary>
         public static TowerSave Load(GameSaveSlot slot, TowerSettings settings, out TowerRules rules)
         {
             rules = null;
-            if (!slot.TryLoad(Version, out TowerSave save, loaded => loaded.IsValid))
+            if (!slot.TryLoad(Version, out TowerSave save, loaded => loaded.IsValid, Upgrade))
             {
                 return new TowerSave();
             }
@@ -33,14 +37,16 @@ namespace Khelvo.Games.TowerStack
         }
 
         /// <summary>Updates the records and the saved game. A game that has ended is never kept.</summary>
-        public void Record(TowerRules rules, int bestHeightBefore, float playSeconds)
+        public void Record(TowerRules rules, int bestScoreBefore, float playSeconds)
         {
+            bestScore = Math.Max(bestScore, rules.Score);
             bestHeight = Math.Max(bestHeight, rules.Height);
-            bestPerfectStreak = Math.Max(bestPerfectStreak, rules.BestPerfectStreak);
+            bestStreak = Math.Max(bestStreak, rules.BestStreak);
             hasGame = !rules.IsOver && rules.Height > 0;
-            game = hasGame ? rules.ToState(bestHeightBefore, playSeconds) : null;
+            game = hasGame ? rules.ToState(bestScoreBefore, playSeconds) : null;
         }
 
-        private bool IsValid => bestHeight >= 0 && bestPerfectStreak >= 0;
+        // Old records and games cannot be compared with the new rules, so everything starts again.
+        private static string Upgrade(int oldVersion, string oldJson) => "{}";
     }
 }

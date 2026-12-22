@@ -1,108 +1,93 @@
-using System.Collections.Generic;
-using Khelvo.Core;
 using UnityEngine;
 
 namespace Khelvo.Games.TowerStack
 {
     /// <summary>
-    /// Draws the newest blocks and the moving block. It makes a fixed number of block objects once
-    /// and reuses the lowest one for each new block, so a tall tower costs no more than a short one.
+    /// Draws the tower, the sliding slab, the pedestal and the floor. This is the only place that turns
+    /// the spec's right-handed Z round for Unity (z = -z).
     /// </summary>
     public sealed class TowerView : MonoBehaviour
     {
-        private const int ColorCount = 11;
-        // Tall enough to reach below the bottom of the screen.
-        private const float BaseHeight = 6f;
+        private const int StartCapacity = 64;
+        private static readonly int PixelsPerDpId = Shader.PropertyToID("_PixelsPerDp");
 
-        // The moving block floats this many block heights above its landing place.
-        private const float HoverGap = 1f;
-
-        [SerializeField] private KhelvoTheme theme;
         [SerializeField] private TowerStackSettings settings;
-        [SerializeField] private BlockView blockPrefab;
-        [SerializeField] private FallingPieces fallingPieces;
+        [SerializeField] private MeshFilter tower;
+        [SerializeField] private MeshFilter pedestal;
+        [SerializeField] private Transform floor;
+        [SerializeField] private SlabView moving;
 
-        private readonly BlockView[] placed = new BlockView[TowerRules.RememberedBlocks];
-        private BlockView moving;
+        private SlabMesh towerMesh;
+        private SlabMesh cube;
+        private int slabCount;
 
-        private float BlockHeight => settings.BlockHeight;
+        private float SlabHeight => settings.Slabs.height;
 
-        /// <summary>The height of the tower's top edge in the scene. The top of the base is 0.</summary>
-        public float TopY(int height) => height * BlockHeight;
+        /// <summary>The height of the middle of the slab with this level. The first slab is level 0.</summary>
+        public float CenterY(int level) => level * SlabHeight;
+
+        public Color ColorOf(int level) =>
+            SlabColors.ForLevel(settings.Slabs.colors, settings.Slabs.levelsPerColor, level);
 
         public void ShowTower(TowerRules rules)
         {
-            fallingPieces.Clear();
             moving.Hide();
-            foreach (BlockView view in placed)
+            slabCount = 0;
+            while (slabCount < rules.Slabs.Count)
             {
-                view.Hide();
+                Add(rules.Slabs[slabCount]);
             }
 
-            IReadOnlyList<TowerBlock> blocks = rules.RecentBlocks;
-            for (int i = 0; i < blocks.Count; i++)
-            {
-                ShowPlaced(blocks[i], rules.Height - (blocks.Count - 1 - i));
-            }
+            ShowBetween(float.MinValue, float.MaxValue);
         }
 
-        /// <param name="fall">0 is hovering above the tower, and 1 is landed.</param>
-        public void ShowMoving(TowerBlock block, int number, float fall)
+        /// <summary>Puts a dropped slab on top of the tower.</summary>
+        public void Add(Slab slab)
         {
-            float y = CenterY(number) + (1f - fall) * HoverGap * BlockHeight;
-            moving.Show(block, y, BlockHeight, ColorOf(number));
+            towerMesh.Set(slabCount, PlaceOf(slab, slabCount), SizeOf(slab), ColorOf(slabCount));
+            slabCount++;
         }
 
-        public void Land(DropResult result, int number)
+        public void ShowMoving(Slab slab, int level) => moving.Show(PlaceOf(slab, level), SizeOf(slab), ColorOf(level));
+
+        public void HideMoving() => moving.Hide();
+
+        /// <summary>Hides slabs that are completely below or above these heights.</summary>
+        public void ShowBetween(float lowest, float highest)
         {
-            moving.Hide();
-            ShowPlaced(result.Placed, number);
-            if (result.Kind == DropKind.Cut)
-            {
-                float side = result.Fallen.Center > result.Placed.Center ? 1f : -1f;
-                fallingPieces.Drop(result.Fallen, CenterY(number), BlockHeight, ColorOf(number), side);
-            }
+            int first = Mathf.Clamp(Mathf.FloorToInt(Mathf.Max(0f, lowest) / SlabHeight), 0, slabCount);
+            int last = highest >= CenterY(slabCount) ? slabCount : Mathf.Clamp(Mathf.CeilToInt(highest / SlabHeight) + 1, first, slabCount);
+            towerMesh.ShowRange(first, last - first);
         }
 
-        public void DropMissed(TowerBlock block, int number)
-        {
-            moving.Hide();
-            fallingPieces.Drop(block, CenterY(number), BlockHeight, ColorOf(number), 0f);
-        }
+        public static void SetPixelsPerDp(float pixels) => Shader.SetGlobalFloat(PixelsPerDpId, pixels);
 
-        public void Tick(float seconds) => fallingPieces.Tick(seconds);
+        private Vector3 PlaceOf(Slab slab, int level) => new Vector3((float)slab.X, CenterY(level), -(float)slab.Z);
 
-        /// <summary>Removes falling pieces, so none hang in the air behind the result screen.</summary>
-        public void ClearFalling() => fallingPieces.Clear();
+        private Vector3 SizeOf(Slab slab) => new Vector3((float)slab.Width, SlabHeight, (float)slab.Depth);
 
         private void Awake()
         {
-            for (int i = 0; i < placed.Length; i++)
-            {
-                placed[i] = Instantiate(blockPrefab, transform);
-                placed[i].Hide();
-            }
-
-            moving = Instantiate(blockPrefab, transform);
+            towerMesh = new SlabMesh(StartCapacity);
+            towerMesh.ShowRange(0, 0);
+            tower.sharedMesh = towerMesh.Mesh;
+            cube = SlabMesh.UnitCube();
+            moving.Prepare(cube.Mesh);
             moving.Hide();
+
+            TowerStackSettings.SlabLook look = settings.Slabs;
+            float top = -SlabHeight / 2f;
+            float size = (float)settings.Rules.startSize;
+            pedestal.sharedMesh = cube.Mesh;
+            pedestal.transform.localPosition = new Vector3(0f, top - look.pedestalHeight / 2f, 0f);
+            pedestal.transform.localScale = new Vector3(size, look.pedestalHeight, size);
+            floor.localPosition = new Vector3(0f, top - look.floorBelowPedestalTop, 0f);
         }
 
-        private void ShowPlaced(TowerBlock block, int number)
+        private void OnDestroy()
         {
-            BlockView view = placed[number % placed.Length];
-            if (number == 0)
-            {
-                view.Show(block, -BaseHeight / 2f, BaseHeight, theme.GetColor(ThemeColor.EmptyCell));
-            }
-            else
-            {
-                view.Show(block, CenterY(number), BlockHeight, ColorOf(number));
-            }
+            towerMesh.Dispose();
+            cube.Dispose();
         }
-
-        // Block 1 sits directly on the base.
-        private float CenterY(int number) => (number - 0.5f) * BlockHeight;
-
-        private Color ColorOf(int number) => theme.GetTileColor((number - 1) % ColorCount);
     }
 }

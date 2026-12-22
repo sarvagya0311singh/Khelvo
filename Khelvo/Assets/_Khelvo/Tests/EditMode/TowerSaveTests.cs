@@ -35,24 +35,20 @@ namespace Khelvo.Tests
         }
 
         [Test]
-        public void Game_CanBeSavedAndLoadedAfterEveryBlock()
+        public void Game_CanBeSavedAndLoadedAfterEverySlab()
         {
             var rules = new TowerRules(settings);
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 60; i++)
             {
-                // Slightly early or late each time, so there are cuts and perfect drops.
-                double middle = Math.Abs(rules.Top.Center - rules.MovingBlockAt(0).Center) / rules.Speed;
-                rules.Drop(middle + (i % 5 == 0 ? 0.05 : 0.01));
+                Drop(rules, i % 9 == 0 ? (i % 2 == 0 ? 0.31 : -0.27) : 0.03);
                 Write(rules);
-
                 TowerSave save = TowerSave.Load(slot, settings, out TowerRules loaded);
                 Assert.That(save.bestHeight, Is.EqualTo(i + 1));
-                Assert.That(loaded.Height, Is.EqualTo(rules.Height));
-                Assert.That(loaded.PerfectStreak, Is.EqualTo(rules.PerfectStreak));
-                Assert.That(loaded.RecentBlocks.Select(block => block.Center),
-                    Is.EqualTo(rules.RecentBlocks.Select(block => block.Center)).Within(1e-9));
-                Assert.That(loaded.RecentBlocks.Select(block => block.Width),
-                    Is.EqualTo(rules.RecentBlocks.Select(block => block.Width)).Within(1e-9));
+                Assert.That(loaded.Score, Is.EqualTo(rules.Score));
+                Assert.That(loaded.Streak, Is.EqualTo(rules.Streak));
+                Assert.That(loaded.BestStreak, Is.EqualTo(rules.BestStreak));
+                Assert.That(loaded.Axis, Is.EqualTo(rules.Axis));
+                Assert.That(Numbers(loaded), Is.EqualTo(Numbers(rules)).Within(1e-9));
                 rules = loaded;
             }
         }
@@ -61,34 +57,45 @@ namespace Khelvo.Tests
         public void EndedGame_IsNotOfferedButRecordsAreKept()
         {
             var rules = new TowerRules(settings);
-            Place(rules, 3);
-            var save = new TowerSave();
-            save.Record(rules, 0, 0f);
-            slot.Write(TowerSave.Version, save);
-            while (!rules.IsOver)
+            for (int i = 0; i < 3; i++)
             {
-                rules.Drop(0);
+                Drop(rules, 0);
             }
 
-            save.Record(rules, 0, 0f);
-            slot.Write(TowerSave.Version, save);
+            Drop(rules, 4);
+            Assert.That(rules.IsOver, Is.True);
+            Write(rules);
+            TowerSave loaded = TowerSave.Load(slot, settings, out TowerRules none);
+            Assert.That(none, Is.Null);
+            Assert.That(loaded.hasGame, Is.False);
+            Assert.That(loaded.bestScore, Is.EqualTo(9));
+            Assert.That(loaded.bestHeight, Is.EqualTo(3));
+            Assert.That(loaded.bestStreak, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void OldTowerStackSave_StartsFreshAndLeavesOtherGamesAlone()
+        {
+            var other = new GameSaveSlot(store, "number-merge");
+            other.Write(1, new TowerSave { bestScore = 77 });
+            slot.Write(1, new OldSave { bestHeight = 40, bestPerfectStreak = 9, hasGame = true });
 
             TowerSave loaded = TowerSave.Load(slot, settings, out TowerRules none);
             Assert.That(none, Is.Null);
             Assert.That(loaded.hasGame, Is.False);
-            Assert.That(loaded.bestHeight, Is.EqualTo(rules.Height));
-            Assert.That(loaded.bestPerfectStreak, Is.EqualTo(3));
+            Assert.That(loaded.bestHeight, Is.Zero);
+            Assert.That(loaded.bestScore, Is.Zero);
+            Assert.That(other.TryLoad(1, out TowerSave kept), Is.True);
+            Assert.That(kept.bestScore, Is.EqualTo(77));
         }
 
         [Test]
         public void DamagedFile_StartsFresh()
         {
-            var rules = new TowerRules(settings);
-            Place(rules, 1);
-            Write(rules);
-            File.WriteAllText(store.PathFor("game-tower-stack"), "{\"version\":1,");
+            Write(new TowerRules(settings));
+            File.WriteAllText(store.PathFor("game-tower-stack"), "{\"version\":2,");
             LogAssert.Expect(LogType.Warning, new Regex("Ignored damaged save"));
-            Assert.That(TowerSave.Load(slot, settings, out TowerRules loaded).bestHeight, Is.Zero);
+            Assert.That(TowerSave.Load(slot, settings, out TowerRules loaded).bestScore, Is.Zero);
             Assert.That(loaded, Is.Null);
         }
 
@@ -97,27 +104,21 @@ namespace Khelvo.Tests
         {
             Action<TowerState>[] damages =
             {
-                state => state.centers = null,
-                state => state.widths = new[] { 5.0 },
-                state => state.widths[1] = 0,
-                state => state.widths[1] = 5.5,
-                state => state.centers[1] = 4,
-                state => state.height = -1,
-                state => state.height = 50,
-                state => state.perfectStreak = 3,
-                state => state.bestPerfectStreak = 99,
-                state => state.playSeconds = -1f
+                state => state.offsets[1] = 3.5,
+                state => state.offsets[1] = 99,
+                state => state.playSeconds = -1f,
+                state => state.bestScoreBefore = -1,
+                state => state.continuedAt = 7
             };
-
             foreach (Action<TowerState> damage in damages)
             {
                 var rules = new TowerRules(settings);
-                Place(rules, 2);
+                Drop(rules, 0);
+                Drop(rules, 0);
                 var save = new TowerSave();
                 save.Record(rules, 0, 0f);
                 damage(save.game);
                 slot.Write(TowerSave.Version, save);
-
                 TowerSave loaded = TowerSave.Load(slot, settings, out TowerRules none);
                 Assert.That(none, Is.Null);
                 Assert.That(loaded.hasGame, Is.False);
@@ -125,19 +126,24 @@ namespace Khelvo.Tests
             }
         }
 
-        private static void Place(TowerRules rules, int perfects)
-        {
-            for (int i = 0; i < perfects; i++)
-            {
-                rules.Drop(Math.Abs(rules.Top.Center - rules.MovingBlockAt(0).Center) / rules.Speed);
-            }
-        }
+        private static double[] Numbers(TowerRules rules) =>
+            rules.Slabs.SelectMany(slab => new[] { slab.X, slab.Z, slab.Width, slab.Depth }).ToArray();
+
+        private void Drop(TowerRules rules, double offset) => rules.Drop((settings.range + offset) / rules.Speed);
 
         private void Write(TowerRules rules)
         {
             var save = new TowerSave();
             save.Record(rules, 0, 0f);
             slot.Write(TowerSave.Version, save);
+        }
+
+        [Serializable]
+        private sealed class OldSave
+        {
+            public int bestHeight;
+            public int bestPerfectStreak;
+            public bool hasGame;
         }
     }
 }

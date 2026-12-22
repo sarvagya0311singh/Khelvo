@@ -7,221 +7,246 @@ namespace Khelvo.Tests
 {
     public sealed class TowerRulesTests
     {
-        private const double Close = 0.00001;
-        // Fixed here, so tuning the game does not change what these tests check.
-        private readonly TowerSettings settings = new TowerSettings
-        {
-            startSpeed = 4, speedPerBlock = 0.06, perfectTolerance = 0.15
-        };
+        private const double Close = 0.0000001;
+        private readonly TowerSettings settings = new TowerSettings();
 
-        // Drops the block so that it lands this far to the right (or left, if negative) of the top block.
-        private static DropResult DropAt(TowerRules rules, double offset) => rules.Drop(TimeFor(rules, offset));
+        // The time at which the slab, on its first pass, is this far past the middle of the tower.
+        private double TimeFor(TowerRules rules, double offset) => (settings.range + offset) / rules.Speed;
 
-        private static double TimeFor(TowerRules rules, double offset)
+        private DropResult DropAt(TowerRules rules, double offset) => rules.Drop(TimeFor(rules, offset));
+
+        private TowerRules WithPerfects(int count)
         {
-            double start = rules.MovingBlockAt(0).Center;
-            return Math.Abs(rules.Top.Center + offset - start) / rules.Speed;
+            var rules = new TowerRules(settings);
+            for (int i = 0; i < count; i++)
+            {
+                Assert.That(DropAt(rules, 0).Kind, Is.EqualTo(DropKind.Perfect));
+            }
+
+            return rules;
         }
 
         [Test]
-        public void NewGame_HasOnlyTheBase()
+        public void SettingsAsset_HasTheNumbersFromTheSpec()
+        {
+            TowerSettings asset = UnityEditor.AssetDatabase.LoadAssetAtPath<TowerStackSettings>(
+                "Assets/_Khelvo/Games/TowerStack/TowerStackSettings.asset").Rules;
+            Assert.That(UnityEngine.JsonUtility.ToJson(asset),
+                Is.EqualTo(UnityEngine.JsonUtility.ToJson(new TowerSettings())));
+        }
+
+        [Test]
+        public void NewGame_StartsWithOneFullSlab()
         {
             var rules = new TowerRules(settings);
             Assert.That(rules.Height, Is.Zero);
-            Assert.That(rules.Top.Width, Is.EqualTo(5));
-            Assert.That(rules.Top.Center, Is.Zero);
+            Assert.That(rules.Score, Is.Zero);
+            Assert.That(rules.Top, Is.EqualTo(new Slab(0, 0, 3, 3)));
         }
 
         [Test]
-        public void Overhang_OnTheRight_IsCutOff()
+        public void Slabs_AlternateBetweenXAndZ()
         {
             var rules = new TowerRules(settings);
-            DropResult result = DropAt(rules, 1);
-            Assert.That(result.Kind, Is.EqualTo(DropKind.Cut));
-            Assert.That(result.Placed.Left, Is.EqualTo(-1.5).Within(Close));
-            Assert.That(result.Placed.Right, Is.EqualTo(2.5).Within(Close));
-            Assert.That(result.Fallen.Left, Is.EqualTo(2.5).Within(Close));
-            Assert.That(result.Fallen.Right, Is.EqualTo(3.5).Within(Close));
-            Assert.That(rules.MovingBlockAt(0).Width, Is.EqualTo(4).Within(Close));
-            Assert.That(rules.Height, Is.EqualTo(1));
+            foreach (SlideAxis axis in new[] { SlideAxis.X, SlideAxis.Z, SlideAxis.X, SlideAxis.Z })
+            {
+                Assert.That(rules.Axis, Is.EqualTo(axis));
+                Slab start = rules.MovingSlabAt(0);
+                Assert.That(start.CenterOn(axis), Is.EqualTo(-4.8).Within(Close));
+                Assert.That(start.CenterOn(axis == SlideAxis.X ? SlideAxis.Z : SlideAxis.X), Is.Zero.Within(Close));
+                DropAt(rules, 0);
+            }
         }
 
         [Test]
-        public void Overhang_OnTheLeft_IsCutOff()
+        public void Slab_TurnsRoundAtBothEnds()
         {
             var rules = new TowerRules(settings);
-            DropResult result = DropAt(rules, -2);
-            Assert.That(result.Kind, Is.EqualTo(DropKind.Cut));
-            Assert.That(result.Placed.Left, Is.EqualTo(-2.5).Within(Close));
-            Assert.That(result.Placed.Right, Is.EqualTo(0.5).Within(Close));
-            Assert.That(result.Fallen.Left, Is.EqualTo(-4.5).Within(Close));
-            Assert.That(result.Fallen.Right, Is.EqualTo(-2.5).Within(Close));
+            double trip = 9.6 / rules.Speed;
+            Assert.That(rules.MovingSlabAt(trip).X, Is.EqualTo(4.8).Within(Close));
+            Assert.That(rules.MovingSlabAt(trip * 1.25).X, Is.EqualTo(2.4).Within(Close));
+            Assert.That(rules.MovingSlabAt(trip * 2).X, Is.EqualTo(-4.8).Within(Close));
+            Assert.That(rules.MovingSlabAt(trip * 2.25).X, Is.EqualTo(-2.4).Within(Close));
         }
 
-        [TestCase(1)]
-        [TestCase(-1)]
-        public void CompleteMiss_EndsTheGameWithoutScoring(int side)
+        [TestCase(SlideAxis.X, 1)]
+        [TestCase(SlideAxis.X, -1)]
+        [TestCase(SlideAxis.Z, 1)]
+        [TestCase(SlideAxis.Z, -1)]
+        public void Overhang_IsCutOffExactly(SlideAxis axis, int side)
+        {
+            TowerRules rules = WithPerfects(axis == SlideAxis.X ? 0 : 1);
+            DropResult result = DropAt(rules, side * 0.8);
+            SlideAxis other = axis == SlideAxis.X ? SlideAxis.Z : SlideAxis.X;
+            Assert.That(result.Kind, Is.EqualTo(DropKind.Cut));
+            Assert.That(result.Axis, Is.EqualTo(axis));
+            Assert.That(result.Side, Is.EqualTo(side));
+            Assert.That(result.Placed.SizeOn(axis), Is.EqualTo(2.2).Within(Close));
+            Assert.That(result.Placed.CenterOn(axis), Is.EqualTo(side * 0.4).Within(Close));
+            Assert.That(result.Fallen.SizeOn(axis), Is.EqualTo(0.8).Within(Close));
+            Assert.That(result.Fallen.CenterOn(axis), Is.EqualTo(side * 1.9).Within(Close));
+            Assert.That(result.Placed.SizeOn(other), Is.EqualTo(3));
+            Assert.That(result.Fallen.SizeOn(other), Is.EqualTo(3));
+            Assert.That(rules.MovingSlabAt(0).SizeOn(axis), Is.EqualTo(2.2).Within(Close));
+            Assert.That(rules.Streak, Is.Zero);
+        }
+
+        [Test]
+        public void Miss_EndsTheRunAndKeepsTheDirection()
         {
             var rules = new TowerRules(settings);
-            DropAt(rules, 2.4 * side);
-            Assert.That(rules.Top.Width, Is.EqualTo(2.6).Within(Close));
-
-            // The next block can be anywhere from -3.7 to 3.7, so it can miss on the far side.
-            DropResult result = DropAt(rules, -3 * side);
-            Assert.That(result.Kind, Is.EqualTo(DropKind.Miss));
-            Assert.That(result.Fallen.Width, Is.EqualTo(2.6).Within(Close));
+            DropResult early = DropAt(rules, -3.5);
+            Assert.That(early.Kind, Is.EqualTo(DropKind.Miss));
+            Assert.That(early.Side, Is.EqualTo(1));
+            Assert.That(early.Fallen.Width, Is.EqualTo(3));
             Assert.That(rules.IsOver, Is.True);
-            Assert.That(rules.Height, Is.EqualTo(1));
+            Assert.That(rules.Height, Is.Zero);
+            Assert.That(rules.Score, Is.Zero);
             Assert.Throws<InvalidOperationException>(() => rules.Drop(0));
+
+            var second = new TowerRules(settings);
+            Assert.That(second.Drop(9.6 / second.Speed + 0.1).Side, Is.EqualTo(-1));
+        }
+
+        [TestCase(0.12, DropKind.Perfect)]
+        [TestCase(-0.12, DropKind.Perfect)]
+        [TestCase(0.1201, DropKind.Cut)]
+        [TestCase(-0.1201, DropKind.Cut)]
+        [TestCase(2.999, DropKind.Cut)]
+        [TestCase(3, DropKind.Miss)]
+        [TestCase(-3, DropKind.Miss)]
+        public void Limits_AreExact(double offset, DropKind expected) =>
+            Assert.That(DropAt(new TowerRules(settings), offset).Kind, Is.EqualTo(expected));
+
+        [Test]
+        public void Tolerance_DoesNotDependOnTheSize()
+        {
+            var rules = new TowerRules(settings);
+            DropAt(rules, 2.95);
+            DropAt(rules, 0);
+            Assert.That(rules.Top.Width, Is.EqualTo(0.05).Within(Close));
+            Assert.That(DropAt(rules, 0.119).Kind, Is.EqualTo(DropKind.Perfect));
         }
 
         [Test]
-        public void TouchingOnlyAtTheEdge_IsAMiss()
+        public void Growth_StartsAtTheThirdPerfectOnBothSidesAndStopsAtThree()
         {
             var rules = new TowerRules(settings);
-            DropAt(rules, 2.4);
-            Assert.That(DropAt(rules, -2.6).Kind, Is.EqualTo(DropKind.Miss));
-        }
-
-        [Test]
-        public void AVerySmallOverlap_StillCounts()
-        {
-            var rules = new TowerRules(settings);
-            DropAt(rules, 2.4);
-            Assert.That(DropAt(rules, -2.59).Kind, Is.EqualTo(DropKind.Cut));
-            Assert.That(rules.Top.Width, Is.EqualTo(0.01).Within(Close));
-        }
-
-        [TestCase(0)]
-        [TestCase(0.15)]
-        [TestCase(-0.15)]
-        public void NearlyExact_SnapsIntoPlace(double offset)
-        {
-            var rules = new TowerRules(settings);
-            DropResult result = DropAt(rules, offset);
-            Assert.That(result.Kind, Is.EqualTo(DropKind.Perfect));
-            Assert.That(rules.Top.Center, Is.Zero);
-            Assert.That(rules.Top.Width, Is.EqualTo(5));
-            Assert.That(rules.PerfectStreak, Is.EqualTo(1));
-        }
-
-        [TestCase(0.151)]
-        [TestCase(-0.151)]
-        public void JustOutsideTheTolerance_IsCut(double offset) =>
-            Assert.That(DropAt(new TowerRules(settings), offset).Kind, Is.EqualTo(DropKind.Cut));
-
-        [Test]
-        public void ANormalDrop_ResetsTheStreak()
-        {
-            var rules = new TowerRules(settings);
+            DropAt(rules, 0.4);
+            DropAt(rules, 0.3);
+            Slab before = rules.Top;
             DropAt(rules, 0);
             DropAt(rules, 0);
+            Assert.That(rules.Top, Is.EqualTo(before));
+
+            double[] widths = { 2.76, 2.92, 3, 3 };
+            double[] depths = { 2.86, 3, 3, 3 };
+            for (int i = 0; i < widths.Length; i++)
+            {
+                DropAt(rules, 0.1);
+                Assert.That(rules.Top.Width, Is.EqualTo(widths[i]).Within(Close));
+                Assert.That(rules.Top.Depth, Is.EqualTo(depths[i]).Within(Close));
+                Assert.That(rules.Top.X, Is.EqualTo(before.X));
+                Assert.That(rules.Top.Z, Is.EqualTo(before.Z));
+            }
+        }
+
+        [Test]
+        public void SloppyDrop_ResetsTheStreak()
+        {
+            TowerRules rules = WithPerfects(4);
             DropAt(rules, 0.5);
-            Assert.That(rules.PerfectStreak, Is.Zero);
-            Assert.That(rules.BestPerfectStreak, Is.EqualTo(2));
-        }
-
-        [Test]
-        public void Regrow_StartsAtTheThirdPerfectAndStopsAtTheStartingWidth()
-        {
-            var rules = new TowerRules(settings);
-            DropAt(rules, 0.6);
-            double[] expected = { 4.4, 4.4, 4.65, 4.9, 5, 5 };
-            foreach (double width in expected)
-            {
-                DropAt(rules, 0);
-                Assert.That(rules.Top.Width, Is.EqualTo(width).Within(Close));
-            }
-        }
-
-        [Test]
-        public void Regrow_NearTheSide_StaysInsideThePlayArea()
-        {
-            var state = new TowerState
-            {
-                height = 1, centers = new[] { 0.0, 4.5 }, widths = new[] { 5.0, 1.0 }
-            };
-            Assert.That(TowerRules.TryRestore(settings, state, out TowerRules rules), Is.True);
-            for (int i = 0; i < 10; i++)
-            {
-                Assert.That(DropAt(rules, 0).Kind, Is.EqualTo(DropKind.Perfect));
-                Assert.That(rules.Top.Right, Is.LessThanOrEqualTo(5 + Close));
-            }
-
-            Assert.That(rules.Top.Width, Is.EqualTo(3).Within(Close));
-        }
-
-        [Test]
-        public void Speed_RisesEvenlyUpToTheMaximum()
-        {
-            var rules = new TowerRules(settings);
-            for (int height = 0; height < 120; height++)
-            {
-                Assert.That(rules.Height, Is.EqualTo(height));
-                Assert.That(rules.Speed, Is.EqualTo(Math.Min(9, 4 + 0.06 * height)).Within(Close));
-                DropAt(rules, 0);
-            }
-
-            Assert.That(rules.Speed, Is.EqualTo(9));
-        }
-
-        [Test]
-        public void PerfectDrops_ScoreOnlyOneEach()
-        {
-            var rules = new TowerRules(settings);
-            for (int i = 0; i < 5; i++)
-            {
-                DropAt(rules, 0);
-            }
-
-            Assert.That(rules.Height, Is.EqualTo(5));
-        }
-
-        [Test]
-        public void Block_StartsFromOppositeSidesAndTurnsAtTheEdge()
-        {
-            var rules = new TowerRules(settings);
-            Assert.That(rules.MovingBlockAt(0).Left, Is.EqualTo(-5).Within(Close));
-            Assert.That(rules.MovingBlockAt(1.25).Right, Is.EqualTo(5).Within(Close));
-            Assert.That(rules.MovingBlockAt(1.5).Right, Is.EqualTo(4).Within(Close));
-            Assert.That(rules.MovingBlockAt(2.5).Left, Is.EqualTo(-5).Within(Close));
+            Assert.That(rules.Streak, Is.Zero);
+            Assert.That(rules.BestStreak, Is.EqualTo(4));
+            Slab small = rules.Top;
             DropAt(rules, 0);
-            Assert.That(rules.MovingBlockAt(0).Right, Is.EqualTo(5).Within(Close));
+            DropAt(rules, 0);
+            Assert.That(rules.Top, Is.EqualTo(small));
         }
 
         [Test]
-        public void Continue_WorksOnceFromTheLastPlacedBlock()
+        public void Score_PaysTheStreakUpToFive()
         {
             var rules = new TowerRules(settings);
+            int[] expected = { 2, 5, 9, 14, 20, 26, 32 };
+            foreach (int score in expected)
+            {
+                DropAt(rules, 0);
+                Assert.That(rules.Score, Is.EqualTo(score));
+            }
+
+            DropAt(rules, 0.5);
+            Assert.That(rules.Score, Is.EqualTo(33));
+            Assert.That(rules.Height, Is.EqualTo(8));
+        }
+
+        [Test]
+        public void TwentySixPerfects_GiveExactly146() => Assert.That(WithPerfects(26).Score, Is.EqualTo(146));
+
+        [Test]
+        public void Speed_StopsRisingAtLevel70()
+        {
+            var rules = new TowerRules(settings);
+            for (int level = 1; level < 90; level++)
+            {
+                Assert.That(rules.Speed, Is.EqualTo(3.4 + Math.Min(level, 70) * 0.055).Within(Close));
+                DropAt(rules, 0);
+            }
+
+            Assert.That(rules.Speed, Is.EqualTo(7.25).Within(Close));
+        }
+
+        [Test]
+        public void Continue_WorksOnceFromTheLastPlacedSlab()
+        {
+            TowerRules rules = WithPerfects(2);
             Assert.That(rules.TryContinue(), Is.False);
-            DropAt(rules, 2.4);
-            TowerBlock top = rules.Top;
-            DropAt(rules, -3);
-            Assert.That(rules.CanContinue, Is.True);
+            Slab top = rules.Top;
+            DropAt(rules, 3.5);
             Assert.That(rules.TryContinue(), Is.True);
             Assert.That(rules.IsOver, Is.False);
-            Assert.That(rules.Height, Is.EqualTo(1));
             Assert.That(rules.Top, Is.EqualTo(top));
+            Assert.That(rules.Score, Is.EqualTo(5));
+            Assert.That(rules.Streak, Is.Zero);
 
-            // The one continue is remembered in the save.
+            // The old streak must not join the new one, now or after loading.
+            DropAt(rules, 0);
+            DropAt(rules, 0);
+            Assert.That(rules.Streak, Is.EqualTo(2));
+            Assert.That(rules.Score, Is.EqualTo(10));
+
             Assert.That(TowerRules.TryRestore(settings, rules.ToState(0, 0f), out TowerRules loaded), Is.True);
-            DropAt(loaded, -3);
-            Assert.That(loaded.IsOver, Is.True);
+            Assert.That(loaded.Streak, Is.EqualTo(2));
+            Assert.That(loaded.Score, Is.EqualTo(10));
+            DropAt(loaded, 3.5);
             Assert.That(loaded.TryContinue(), Is.False);
         }
 
         [Test]
         public void SameTapTime_GivesTheSameResultAtAnyFrameRate()
         {
-            double[] taps = { 0.61, 0.7003, 0.655, 0.5871, 0.9, 0.642, 0.71 };
-            var finals = new[] { 30, 60, 120 }.Select(fps => PlayWithFrames(fps, taps)).ToArray();
-            Assert.That(finals[0].Height, Is.GreaterThan(3));
+            double[] taps = { 1.41, 1.33, 1.37, 1.3, 1.29, 1.31, 1.2, 1.26 };
+            TowerRules[] finals = new[] { 30, 60, 120 }.Select(fps => PlayWithFrames(fps, taps)).ToArray();
+            Assert.That(finals[0].Height, Is.GreaterThan(4));
             foreach (TowerRules rules in finals)
             {
                 Assert.That(rules.Height, Is.EqualTo(finals[0].Height));
-                Assert.That(rules.Top.Center, Is.EqualTo(finals[0].Top.Center).Within(1e-9));
+                Assert.That(rules.Score, Is.EqualTo(finals[0].Score));
                 Assert.That(rules.Top.Width, Is.EqualTo(finals[0].Top.Width).Within(1e-9));
+                Assert.That(rules.Top.Depth, Is.EqualTo(finals[0].Top.Depth).Within(1e-9));
             }
+        }
+
+        [Test]
+        public void Clock_CarriesOnAfterAPause()
+        {
+            var clock = new BlockClock();
+            clock.Run(10);
+            clock.Stop(10.5);
+            Assert.That(clock.SecondsAt(50), Is.EqualTo(0.5));
+            clock.Run(60);
+            Assert.That(clock.SecondsAt(60.25), Is.EqualTo(0.75).Within(Close));
+            Assert.That(clock.SecondsAt(1), Is.Zero);
         }
 
         // Like the real game: a tap is noticed on the next frame, but it carries its own exact time.
@@ -249,31 +274,6 @@ namespace Khelvo.Tests
             }
 
             return rules;
-        }
-
-        [Test]
-        public void Clock_CarriesOnAfterAPause()
-        {
-            var clock = new BlockClock();
-            clock.Run(10);
-            clock.Stop(10.5);
-            Assert.That(clock.SecondsAt(50), Is.EqualTo(0.5));
-            clock.Run(60);
-            Assert.That(clock.SecondsAt(60.25), Is.EqualTo(0.75).Within(Close));
-            Assert.That(clock.SecondsAt(1), Is.Zero);
-        }
-
-        [Test]
-        public void TallTower_RemembersOnlyTheNewestBlocks()
-        {
-            var rules = new TowerRules(settings);
-            for (int i = 0; i < 500; i++)
-            {
-                DropAt(rules, 0);
-            }
-
-            Assert.That(rules.Height, Is.EqualTo(500));
-            Assert.That(rules.RecentBlocks.Count, Is.EqualTo(TowerRules.RememberedBlocks));
         }
     }
 }

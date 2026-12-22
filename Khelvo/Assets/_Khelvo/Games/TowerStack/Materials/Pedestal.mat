@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pedestal
+  m_Shader: {fileID: 4800000, guid: 235501b55c14b481da406e4ba6c06503, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _EdgeDp: 1.5
+    - _EdgeOpacity: 0.85
+    - _EdgeWhite: 0.55
+    - _FlashGlow: 0.22
+    - _FlashLevel: -1
+    - _Glow: 0
+    - _LightAround: 0.9
+    - _LightSun: 1.6
+    - _LowerEdge: 1
+    m_Colors:
+    - _BaseColor: {r: 0.10980392, g: 0.078431375, b: 0.19607843, a: 1}
+    - _EdgeColor: {r: 0.60784316, g: 0.41960785, b: 1, a: 1}
+    - _ExtraGlow: {r: 0.094979964, g: 0.060178727, b: 0.1806446, a: 0.4}
+    - _LightAbove: {r: 0.3529412, g: 0.81960785, b: 1, a: 1}
+    - _LightBelow: {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
+    - _SunDirection: {r: 4, g: 10, b: -2.5, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
