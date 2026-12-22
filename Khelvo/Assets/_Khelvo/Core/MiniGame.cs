@@ -18,6 +18,12 @@ namespace Khelvo.Core
         /// <summary>Time spent playing, not counting pauses. A game sets it when it loads a save.</summary>
         public float PlaySeconds { get; protected set; }
 
+        /// <summary>If not null, the pause menu asks this question before restarting.</summary>
+        public virtual string RestartWarning => null;
+
+        /// <summary>If not null, the pause menu asks this question before going Home.</summary>
+        public virtual string HomeWarning => null;
+
         protected GameContext Context { get; private set; }
 
         public void StartGame(GameContext context)
@@ -112,7 +118,8 @@ namespace Khelvo.Core
             ScoreChanged?.Invoke(score);
         }
 
-        protected void Finish(GameOutcome outcome)
+        /// <param name="details">Optional lines for the result screen, shown instead of score and best.</param>
+        protected void Finish(GameOutcome outcome, string details = null)
         {
             if (State != GameState.Running)
             {
@@ -120,7 +127,7 @@ namespace Khelvo.Core
             }
 
             State = GameState.Finished;
-            Finished?.Invoke(new GameResult(Score, outcome, PlaySeconds));
+            Finished?.Invoke(new GameResult(Score, outcome, PlaySeconds, details));
         }
 
         private void Update()

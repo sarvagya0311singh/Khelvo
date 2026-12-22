@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Khelvo.Core;
 using TMPro;
@@ -20,6 +21,7 @@ namespace Khelvo.App
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button homeButton;
+        [SerializeField] private ConfirmDialog confirmDialog;
         [SerializeField] private ResultScreen resultScreen;
 
         private GameDefinition definition;
@@ -31,11 +33,12 @@ namespace Khelvo.App
         private IEnumerator Start()
         {
             pauseMenu.SetActive(false);
+            confirmDialog.Close();
             resultScreen.Hide();
             pauseButton.onClick.AddListener(Pause);
             resumeButton.onClick.AddListener(Resume);
-            restartButton.onClick.AddListener(Restart);
-            homeButton.onClick.AddListener(GoHome);
+            restartButton.onClick.AddListener(() => AskFirst(game.RestartWarning, Restart));
+            homeButton.onClick.AddListener(() => AskFirst(game.HomeWarning, GoHome));
             resultScreen.PlayAgain += Restart;
             resultScreen.GoHome += GoHome;
 
@@ -62,6 +65,12 @@ namespace Khelvo.App
         {
             if (game == null || isLeaving || !BackInput.WasPressed)
             {
+                return;
+            }
+
+            if (confirmDialog.IsOpen)
+            {
+                confirmDialog.Close();
                 return;
             }
 
@@ -116,6 +125,18 @@ namespace Khelvo.App
 
             game.PauseGame();
             pauseMenu.SetActive(true);
+        }
+
+        private void AskFirst(string warning, Action action)
+        {
+            if (string.IsNullOrEmpty(warning))
+            {
+                action();
+            }
+            else
+            {
+                confirmDialog.Ask(warning, action);
+            }
         }
 
         private void Resume()
