@@ -5,6 +5,7 @@
         "Khelvo.Core",
         "Khelvo.App",
         "Khelvo.Games.NumberMerge",
+        "Khelvo.Games.HandCricket",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

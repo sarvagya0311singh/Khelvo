@@ -1,0 +1,10 @@
+{
+    "name": "Khelvo.Games.HandCricket",
+    "rootNamespace": "Khelvo.Games.HandCricket",
+    "references": [
+        "Khelvo.Core",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": false
+}
