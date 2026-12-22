@@ -5,7 +5,7 @@ One Android app with many short mini games. Offline, portrait, for players aged 
 - **Launch games:** Number Merge, Hand Cricket (vs CPU), Tower Stack, Dots and Boxes (vs CPU).
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** shared game system, Number Merge and Hand Cricket are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
+- **Status:** shared game system, Number Merge, Hand Cricket and Tower Stack are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -106,6 +106,28 @@ Hand Cricket is the example to follow. All of this is plain C#.
 - Prove it with tests: the CPU's pick must be the same whatever the player picks.
 - Run a simulation for each difficulty. Hand Cricket's writes `Khelvo/Logs/hand-cricket-win-rates.md` every time the tests run.
 
+### How a real-time game works
+
+Tower Stack is the example to follow. Use this for any game where the moment of a tap matters.
+
+| Class | Job |
+|---|---|
+| `TowerRules` | The rules. It works out where the block is from how long it has been moving. It knows nothing about frames |
+| `BlockClock` | Measures that time from real times, and stops during a pause |
+| `TapInput` | Reports the first finger's touch down, with the exact time of the touch |
+| `TowerStackGame` | Joins them. It gives the tap's time to the rules, then saves, then plays the animation |
+| `TowerView`, `FallingPieces`, `TowerCamera` | Only draw. They never decide a result |
+
+- Never add up frame times to decide a result. Work out positions from exact time, so 30, 60 and 120 FPS all agree. A test proves it.
+- Use the touch's own time (`Touch.startTime`), not the time of the frame that noticed it. It is on the same clock as `Time.realtimeSinceStartupAsDouble`.
+- Measure lengths in units, not pixels. The play area is 10 units wide on every phone, and taller phones only show more sky.
+- Decide the result and save it first, then animate. Accept no tap until the next block is moving.
+- Buttons and messages must block taps. `TapInput` ignores a touch that is over any UI.
+- Show a countdown after every pause and when a saved game is opened.
+- Make a fixed number of objects once and reuse them. Tower Stack draws only the newest 20 blocks.
+- All tuning is in `Games/TowerStack/TowerStackSettings.asset`. After changing it, run the tests. The simulation reads this asset, writes `Khelvo/Logs/tower-stack-simulation.md`, and fails if the 40 ms player does not typically last 1 to 2 minutes.
+- `TowerRules.TryContinue()` allows one continue after a miss. Nothing uses it yet.
+
 ### How to add a new game
 
 1. Make `Games/<Name>/` with `Khelvo.Games.<Name>.asmdef`, which references `Khelvo.Core` and any Unity packages it needs.
@@ -163,3 +185,5 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Avoid static fields. Unity 6.7 warns about them because Play mode does not reset them. Where one is needed, use `[AutoStaticsCleanup]`, as in `AppSession`.
 - **2026-12-22:** Hand Cricket keeps one winning streak across all difficulties and formats. Restarting after at least one ball counts as a loss.
 - **2026-12-22:** Hand Cricket's match and record share one save file, so a finished match is removed and counted in one step.
+- **2026-12-22:** Tower Stack starts at speed 3 (+0.03 per block) with a perfect tolerance of 0.18. The first idea (4, +0.06 and 0.15) gave the 40 ms pretend player only about 31 seconds.
+- **2026-12-22:** Tower Stack does not ask "Are you sure?" before Restart or Home. Restart throws the current tower away but keeps the records.
