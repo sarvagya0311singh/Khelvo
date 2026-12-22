@@ -5,7 +5,7 @@ One Android app with many short mini games. Offline, portrait, for players aged 
 - **Launch games:** Number Merge, Hand Cricket (vs CPU), Tower Stack, Dots and Boxes (vs CPU).
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** shared game system and Number Merge are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
+- **Status:** shared game system, Number Merge and Hand Cricket are built, with a plain look. No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -74,9 +74,10 @@ Every game has one component that inherits `Khelvo.Core.MiniGame`.
 | `QuitGame()` | `OnQuitGame()`: save an unfinished match |
 | `HandleBack()` | Return true if the game closed its own message |
 
-- The game calls `SetScore(score)` when the score changes, and `Finish(outcome)` once at the end (`Win`, `Lose` or `Draw`).
+- The game calls `SetScore(score)` when the score changes, and `Finish(outcome)` once at the end (`Win`, `Lose` or `Draw`). `Finish(outcome, details)` shows the game's own lines on the result screen instead of score and best.
+- Override `RestartWarning` or `HomeWarning` to make the pause menu ask "Are you sure?" first. Return null for no question.
 - Use `OnTick()`, not Unity's `Update()`. It runs only while playing. `PlaySeconds` counts by itself.
-- `Context` gives the game its save slot, light vibration, first-time hint flag and CPU difficulty (always Medium until there is a screen to choose it).
+- `Context` gives the game its save slot, light vibration, first-time hint flag and CPU difficulty. The app always passes Medium. Hand Cricket has its own setup screen and ignores it.
 - Keep rules in plain C# with no Unity code, and take random numbers through `IRandomSource` so tests can control them.
 - Put `TapGuard` on messages that can appear while the player is still tapping or swiping.
 
@@ -86,6 +87,24 @@ Every game has one component that inherits `Khelvo.Core.MiniGame`.
 - When a game's saved fields change, raise its save version and pass an `upgrade` function to `Context.Save.TryLoad`.
 - Always pass an `isValid` check too.
 - `PlayerProfile` holds settings, best scores and seen hints.
+
+### How a CPU game works
+
+Hand Cricket is the example to follow. All of this is plain C#.
+
+| Class | Job |
+|---|---|
+| `HandCricketMatch` | The rules. It gets both picks together and does not know how they were made |
+| `CpuView` | The only thing the CPU sees: the situation and the completed balls |
+| `ICpuBrain` (`EasyCpu`, `MediumCpu`, `HardCpu`) | Picks a number from a `CpuView` |
+| `HandCricketSession` | Joins them. It locks the CPU's pick as soon as the last ball ends |
+
+- Lock the CPU's choice before the player's buttons turn on. Never pass the player's current choice to CPU code.
+- Save the locked choice with the match, so reopening the app cannot change it.
+- The CPU learns only from the current match. Never change results, luck or difficulty secretly.
+- Always label the opponent "CPU".
+- Prove it with tests: the CPU's pick must be the same whatever the player picks.
+- Run a simulation for each difficulty. Hand Cricket's writes `Khelvo/Logs/hand-cricket-win-rates.md` every time the tests run.
 
 ### How to add a new game
 
@@ -142,3 +161,5 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Number Merge counts as a win once 2048 is reached, even if the player keeps going and gets stuck later.
 - **2026-12-22:** Vibration uses Android's light touch feedback, which needs no permission and follows the phone's own setting.
 - **2026-12-22:** Avoid static fields. Unity 6.7 warns about them because Play mode does not reset them. Where one is needed, use `[AutoStaticsCleanup]`, as in `AppSession`.
+- **2026-12-22:** Hand Cricket keeps one winning streak across all difficulties and formats. Restarting after at least one ball counts as a loss.
+- **2026-12-22:** Hand Cricket's match and record share one save file, so a finished match is removed and counted in one step.
