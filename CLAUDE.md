@@ -2,10 +2,10 @@
 
 One Android app with many short mini games. Offline, portrait, for players aged 13+.
 
-- **Launch games:** Number Merge, Hand Cricket (vs CPU), Tower Stack, Dots and Boxes (vs CPU).
+- **Launch games:** Number Merge, Hand Cricket (vs CPU), Sky Stack, Dots and Boxes (vs CPU). Sky Stack replaced the old 2D Tower Stack. Its folder, assembly and id are still `TowerStack` / `tower-stack`.
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** shared game system and all four launch games are built, with a plain look (Git tag `base-games-complete`). See "Known issues". No other games, ads, purchases, analytics, login, coins, sounds or online features yet.
+- **Status:** shared game system and all four launch games are built. Sky Stack has its final neon look and sounds. The other games and Home are still plain. See "Known issues". No other games, ads, purchases, analytics, login, coins or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -30,7 +30,7 @@ Our files go in `Khelvo/Assets/_Khelvo/`:
 | `Art/`, `Audio/`, `Fonts/`, `Prefabs/`, `Scenes/`, `Settings/` | Shared assets |
 | `Tests/EditMode/` | Edit-mode tests |
 
-`Assets/Settings/` holds Unity's render and input settings. `Assets/TextMesh Pro/` holds Unity's text files.
+`Assets/Settings/` holds Unity's render and input settings. `docs/sky-stack/spec.md` is the design of Sky Stack. `Assets/TextMesh Pro/` holds Unity's text files.
 
 ## Assemblies
 
@@ -52,7 +52,7 @@ Our files go in `Khelvo/Assets/_Khelvo/`:
 - PascalCase for types, methods and properties. camelCase for fields and variables.
 - Use `[SerializeField] private` fields, not public fields.
 - Classes are `sealed` unless they are meant to be inherited.
-- Colours and font sizes come from `Settings/KhelvoTheme.asset`. Do not hard-code them.
+- Colours and font sizes come from `Settings/KhelvoTheme.asset`, or from a game's own theme. Do not hard-code them.
 - Screens use a Canvas that scales from 1080 x 1920, with content under Unity's `SafeArea` component with all four edges on.
 - Use the new Input System only.
 
@@ -80,6 +80,20 @@ Every game has one component that inherits `Khelvo.Core.MiniGame`.
 - `Context` gives the game its save slot, light vibration, first-time hint flag and CPU difficulty. The app always passes Medium. Hand Cricket has its own setup screen and ignores it.
 - Keep rules in plain C# with no Unity code, and take random numbers through `IRandomSource` so tests can control them.
 - Put `TapGuard` on messages that can appear while the player is still tapping or swiping.
+
+- `Finish(outcome, words)` puts the game's own title, text and button words on the result screen (`ResultWords`).
+- `Context.Haptics` has `Tap()` (light) and `Strong()`. Both obey the Vibration setting.
+- Sound needs no check in a game: the app sets the volume of everything to 0 when Sound is off.
+
+### A game with its own look
+
+These are optional fields in the game's definition. Leave them empty to keep the shared look.
+
+- **Theme:** another `KhelvoTheme` asset with its own colours, fonts, text materials and button pictures. `GameShell` gives it to its top bar, pause menu and result screen through `ThemedGraphic.Use()`.
+- **Shows Own Score:** hides the shared score and best, for a game that draws them itself.
+- **Records Version:** raise it when new rules make old best scores unfair. Old ones are then ignored.
+- A theme with a see-through Surface colour has no message box, so an "Are you sure?" question would sit on top of the pause menu's words. Give Surface a colour before using `RestartWarning` or `HomeWarning` with such a theme.
+- Fonts live in `Fonts/`, with licences in `Fonts/Licences/`. Every font must also be named in `Settings/Credits.txt`, which Settings > Credits shows. The font files made for text hold only the letters we use, so add new letters to them before using new symbols.
 
 ### Saves
 
@@ -118,24 +132,34 @@ Hand Cricket is the example to follow. All of this is plain C#.
 
 ### How a real-time game works
 
-Tower Stack is the example to follow. Use this for any game where the moment of a tap matters.
+Sky Stack is the example to follow. Use this for any game where the moment of a tap matters.
 
 | Class | Job |
 |---|---|
-| `TowerRules` | The rules. It works out where the block is from how long it has been moving. It knows nothing about frames |
+| `TowerRules` | The rules. It works out where the slab is from how long it has been sliding. It knows nothing about frames |
 | `BlockClock` | Measures that time from real times, and stops during a pause |
 | `TapInput` | Reports the first finger's touch down, with the exact time of the touch |
-| `TowerStackGame` | Joins them. It gives the tap's time to the rules, then saves, then plays the animation |
-| `TowerView`, `FallingPieces`, `TowerCamera` | Only draw. They never decide a result |
+| `TowerStackGame` | Joins them. It gives the tap's time to the rules, then saves, then starts the show |
+| `SkyStage` | Moves everything that is only for show: camera, sky, dust, flash, rings and falling pieces |
 
 - Never add up frame times to decide a result. Work out positions from exact time, so 30, 60 and 120 FPS all agree. A test proves it.
 - Use the touch's own time (`Touch.startTime`), not the time of the frame that noticed it. It is on the same clock as `Time.realtimeSinceStartupAsDouble`.
-- Measure lengths in units, not pixels. The play area is 10 units wide on every phone, and taller phones only show more sky.
-- Decide the result and save it first, then animate. Accept no tap until the next block is moving.
+- Decide the result and save it first, then animate.
 - Buttons and messages must block taps. `TapInput` ignores a touch that is over any UI.
 - Show a countdown after every pause and when a saved game is opened.
-- Make a fixed number of objects once and reuse them. Tower Stack draws only the newest 20 blocks.
-- All tuning is in `Games/TowerStack/TowerStackSettings.asset`. After changing it, run the tests. The simulation reads this asset, writes `Khelvo/Logs/tower-stack-simulation.md`, and fails if the 40 ms player does not typically last 1 to 2 minutes.
+- `OnTick()` stops when a game ends. Put things that must keep moving behind the result screen in a separate component, as `SkyStage` does.
+- Make a fixed number of objects once and reuse them.
+
+### How Sky Stack is drawn
+
+- `docs/sky-stack/spec.md` is the source of every number. They are all in `Games/TowerStack/TowerStackSettings.asset`. Do not tune them without asking.
+- **Renderer:** the 2D Renderer is still the default (number 0). `Assets/Settings/SkyStackRenderer.asset` (number 1) is used only by the Sky Camera. 4x MSAA is on in the render settings but switched off on the cameras of Boot, Home and GameShell.
+- **Turned-round Z:** the spec is right-handed and Unity is left-handed. The rules use the spec's Z. Only `TowerView.PlaceOf`, `SkyCamera.Place`, `DropEffects` (movement and spin) and the slab shader's sun direction turn it round.
+- **Shaders** in `Games/TowerStack/Shaders/`: `Slab` (its own light, smooth edges, flash), `Sky`, `Floor`, `Ring` and `Dust`. No real lights, shadows, bloom or blur.
+- **The tower is one mesh** (`SlabMesh`), so 300 slabs draw as fast as 3. Slabs off screen are left out.
+- **The dust** moves inside its shader, so it costs the processor nothing.
+- **Sounds** are made in code by `ToneMaker`, following section 8 of the spec.
+- A web page blends see-through colours differently from Unity. The pictures in `Games/TowerStack/Look/` and the `Ring` and `Dust` shaders already allow for this.
 - `TowerRules.TryContinue()` allows one continue after a miss. Nothing uses it yet.
 
 ### How to add a new game
@@ -151,9 +175,9 @@ Tower Stack is the example to follow. Use this for any game where the moment of 
 ## Known issues and unfinished items
 
 **All games**
-- The look is plain and temporary. There is no sound yet, but Settings already has a Sound switch.
+- The look is plain and temporary. Only Sky Stack has its own look and sound.
 - The real back gesture, vibration, tablets and folding phones have not been tested on a device.
-- "Best" in the top bar and on Home is always the highest score, so it means different things: points, runs, height, or boxes in one match.
+- "Best" in the top bar and on Home is always the highest score, so it means different things: points, runs, or boxes in one match.
 - `ChoiceButton` and `MessageDialog` exist in both Hand Cricket and Dots and Boxes. Move them to `Core` if a third game needs them.
 - The APK is a development build signed with the debug key. A release build has not been made.
 - The Editor sometimes changes `Assets/TextMesh Pro/.../LiberationSans SDF.asset` by itself. Do not commit that change.
@@ -162,9 +186,11 @@ Tower Stack is the example to follow. Use this for any game where the moment of 
 
 **Hand Cricket:** the winning streak and win counts show only on the setup screen.
 
-**Tower Stack**
-- The height shows twice, in the top bar and in large numbers.
-- The best perfect streak of all time is saved but not shown.
+**Sky Stack**
+- Frame rate has been measured only on a computer, not on a phone.
+- The top bar is simple on purpose, because the lobby redesign will replace it.
+- The best height and best perfect streak of all time are saved but not shown.
+- The shake is not turned off for players who switch off animations on their phone. The spec asks for this on the web.
 - Continuing once after a miss is ready in the rules, but nothing uses it.
 
 **Dots and Boxes**
@@ -218,7 +244,8 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Avoid static fields. Unity 6.7 warns about them because Play mode does not reset them. Where one is needed, use `[AutoStaticsCleanup]`, as in `AppSession`.
 - **2026-12-22:** Hand Cricket keeps one winning streak across all difficulties and formats. Restarting after at least one ball counts as a loss.
 - **2026-12-22:** Hand Cricket's match and record share one save file, so a finished match is removed and counted in one step.
-- **2026-12-22:** Tower Stack starts at speed 3 (+0.03 per block) with a perfect tolerance of 0.18. The first idea (4, +0.06 and 0.15) gave the 40 ms pretend player only about 31 seconds.
-- **2026-12-22:** Tower Stack does not ask "Are you sure?" before Restart or Home. Restart throws the current tower away but keeps the records.
+- **2026-12-22:** Sky Stack does not ask "Are you sure?" before Restart or Home. Restart throws the current tower away but keeps the records.
 - **2026-12-22:** Dots and Boxes keeps one winning streak across all difficulties and boards. Restarting counts as a loss once the player has drawn a line. The first turn alternates after every counted match.
 - **2026-12-22:** Dots and Boxes has its own copies of two small Hand Cricket screen classes, so that Hand Cricket stayed unchanged.
+- **2026-12-23:** Sky Stack replaced Tower Stack. Old Tower Stack records and saves are ignored, because the rules are different.
+- **2026-12-23:** Sky Stack's slab edges are 1.5 dp thick, not 1 pixel as on the web, so they show on phones. Panels have no blur.
