@@ -41,6 +41,16 @@ namespace Khelvo.Core
         [SerializeField, Min(1f)] private float bodyFontSize = 54f;
         [SerializeField, Min(1f)] private float captionFontSize = 40f;
 
+        [Header("Optional look, used by games with their own theme. Empty means no change.")]
+        [SerializeField, Tooltip("Titles and headings.")] private TextLook headingLook = new TextLook();
+        [SerializeField] private TextLook bodyLook = new TextLook();
+        [SerializeField] private TextLook captionLook = new TextLook();
+        [SerializeField, Tooltip("Small names and values.")] private TextLook labelLook = new TextLook();
+        [SerializeField] private TextLook buttonLook = new TextLook();
+        [SerializeField, Tooltip("Drawn over the whole screen, behind a message.")] private Sprite overlaySprite;
+        [SerializeField, Tooltip("Buttons in the accent colour.")] private Sprite mainButtonSprite;
+        [SerializeField, Tooltip("All other buttons.")] private Sprite quietButtonSprite;
+
         public Color BackgroundColor => backgroundColor;
         public Color TitleColor => titleColor;
         public Color SecondaryTextColor => secondaryTextColor;
@@ -71,8 +81,37 @@ namespace Khelvo.Core
                 case ThemeTextSize.Title: return titleFontSize;
                 case ThemeTextSize.Heading: return headingFontSize;
                 case ThemeTextSize.Body: return bodyFontSize;
-                case ThemeTextSize.Caption: return captionFontSize;
+                case ThemeTextSize.Caption:
+                case ThemeTextSize.Label: return captionFontSize;
                 default: throw new ArgumentOutOfRangeException(nameof(size));
+            }
+        }
+
+        public TextLook GetTextLook(ThemeTextSize size, bool isOnButton)
+        {
+            if (isOnButton)
+            {
+                return buttonLook;
+            }
+
+            switch (size)
+            {
+                case ThemeTextSize.Body: return bodyLook;
+                case ThemeTextSize.Caption: return captionLook;
+                case ThemeTextSize.Label: return labelLook;
+                default: return headingLook;
+            }
+        }
+
+        /// <summary>The picture that replaces a plain coloured shape, or null to keep the plain one.</summary>
+        public Sprite GetSprite(ThemeColor color)
+        {
+            switch (color)
+            {
+                case ThemeColor.Overlay: return overlaySprite;
+                case ThemeColor.Accent: return mainButtonSprite;
+                case ThemeColor.EmptyCell: return quietButtonSprite;
+                default: return null;
             }
         }
 

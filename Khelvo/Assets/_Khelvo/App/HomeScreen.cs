@@ -35,7 +35,7 @@ namespace Khelvo.App
             {
                 GameDefinition chosen = game;
                 GameCard card = Instantiate(cardPrefab, cardList);
-                card.Show(game, AppSession.Profile.GetBestScore(game.Id), () => OpenGame(chosen));
+                card.Show(game, AppSession.Profile.GetBestScore(game.Id, game.RecordsVersion), () => OpenGame(chosen));
             }
         }
 
@@ -48,7 +48,7 @@ namespace Khelvo.App
 
             if (settingsPanel.IsOpen)
             {
-                settingsPanel.Close();
+                settingsPanel.GoBack();
             }
             else
             {

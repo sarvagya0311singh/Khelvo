@@ -119,7 +119,14 @@ namespace Khelvo.Core
         }
 
         /// <param name="details">Optional lines for the result screen, shown instead of score and best.</param>
-        protected void Finish(GameOutcome outcome, string details = null)
+        protected void Finish(GameOutcome outcome, string details = null) =>
+            Finish(new GameResult(Score, outcome, PlaySeconds, details));
+
+        /// <summary>Finishes with the game's own words on the whole result screen.</summary>
+        protected void Finish(GameOutcome outcome, ResultWords words) =>
+            Finish(new GameResult(Score, outcome, PlaySeconds, null, words));
+
+        private void Finish(GameResult result)
         {
             if (State != GameState.Running)
             {
@@ -127,7 +134,7 @@ namespace Khelvo.Core
             }
 
             State = GameState.Finished;
-            Finished?.Invoke(new GameResult(Score, outcome, PlaySeconds, details));
+            Finished?.Invoke(result);
         }
 
         private void Update()

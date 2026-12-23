@@ -5,6 +5,7 @@ namespace Khelvo.Core
         Title,
         Heading,
         Body,
-        Caption
+        Caption,
+        Label
     }
 }

@@ -73,6 +73,10 @@ namespace Khelvo.Tests
             public void Tap()
             {
             }
+
+            public void Strong()
+            {
+            }
         }
 
         private sealed class FakeGame : MiniGame

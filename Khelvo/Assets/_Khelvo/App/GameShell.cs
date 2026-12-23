@@ -28,7 +28,7 @@ namespace Khelvo.App
         private MiniGame game;
         private bool isLeaving;
 
-        private int BestScore => AppSession.Profile.GetBestScore(definition.Id);
+        private int BestScore => AppSession.Profile.GetBestScore(definition.Id, definition.RecordsVersion);
 
         private IEnumerator Start()
         {
@@ -50,6 +50,7 @@ namespace Khelvo.App
                 yield break;
             }
 
+            ApplyLook();
             ShowScore(0);
             yield return SceneManager.LoadSceneAsync(definition.SceneName, LoadSceneMode.Additive);
 
@@ -99,6 +100,22 @@ namespace Khelvo.App
             {
                 SaveBestScore();
                 Pause();
+            }
+        }
+
+        // Only this game's visit changes: the scene is loaded fresh for the next game.
+        private void ApplyLook()
+        {
+            scoreText.gameObject.SetActive(!definition.ShowsOwnScore);
+            bestText.gameObject.SetActive(!definition.ShowsOwnScore);
+            if (definition.Theme == null)
+            {
+                return;
+            }
+
+            foreach (ThemedGraphic graphic in GetComponentsInChildren<ThemedGraphic>(true))
+            {
+                graphic.Use(definition.Theme);
             }
         }
 
@@ -172,7 +189,8 @@ namespace Khelvo.App
             resultScreen.Show(result, definition.Type, BestScore);
         }
 
-        private void SaveBestScore() => AppSession.Profile.SubmitScore(definition.Id, game.Score);
+        private void SaveBestScore() => 
+            AppSession.Profile.SubmitScore(definition.Id, game.Score, definition.RecordsVersion);
 
         private void ShowScore(int score)
         {

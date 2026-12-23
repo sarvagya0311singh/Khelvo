@@ -35,12 +35,17 @@ namespace Khelvo.Core
             set => SetSetting(ref data.vibrationOn, value);
         }
 
-        public int GetBestScore(string gameId) => FindBest(gameId)?.score ?? 0;
+        /// <param name="recordsVersion">A best score made under older rules does not count.</param>
+        public int GetBestScore(string gameId, int recordsVersion = 1)
+        {
+            BestScore best = FindBest(gameId);
+            return best != null && best.recordsVersion == recordsVersion ? best.score : 0;
+        }
 
         /// <summary>Saves the score if it beats the best one. Returns true if it did.</summary>
-        public bool SubmitScore(string gameId, int score)
+        public bool SubmitScore(string gameId, int score, int recordsVersion = 1)
         {
-            if (score <= GetBestScore(gameId))
+            if (score <= GetBestScore(gameId, recordsVersion))
             {
                 return false;
             }
@@ -53,6 +58,7 @@ namespace Khelvo.Core
             }
 
             best.score = score;
+            best.recordsVersion = recordsVersion;
             Save();
             return true;
         }
@@ -102,6 +108,9 @@ namespace Khelvo.Core
         {
             public string gameId;
             public int score;
+
+            // Profiles saved before this field existed keep the value 1.
+            public int recordsVersion = 1;
         }
     }
 }

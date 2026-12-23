@@ -65,12 +65,47 @@ namespace Khelvo.Tests
         }
 
         [Test]
+        public void NewRules_HideOldBestScoreButKeepOtherGames()
+        {
+            // A profile saved before records had a version number.
+            Directory.CreateDirectory(folder);
+            store.Write(PlayerProfile.SaveKey, PlayerProfile.SaveVersion, new OldProfile
+            {
+                bestScores = new[] { new OldBest { gameId = "x", score = 90 }, new OldBest { gameId = "y", score = 7 } },
+                seenHints = new string[0]
+            });
+
+            var profile = new PlayerProfile(store);
+            Assert.That(profile.GetBestScore("y"), Is.EqualTo(7));
+            Assert.That(profile.GetBestScore("x", 2), Is.Zero);
+            Assert.That(profile.SubmitScore("x", 5, 2), Is.True);
+
+            var reopened = new PlayerProfile(store);
+            Assert.That(reopened.GetBestScore("x", 2), Is.EqualTo(5));
+            Assert.That(reopened.GetBestScore("y"), Is.EqualTo(7));
+        }
+
+        [Test]
         public void DamagedProfile_StartsFresh()
         {
             Directory.CreateDirectory(folder);
             File.WriteAllText(store.PathFor(PlayerProfile.SaveKey), "?????");
             LogAssert.Expect(LogType.Warning, new Regex("Ignored damaged save"));
             Assert.That(new PlayerProfile(store).SoundOn, Is.True);
+        }
+
+        [Serializable]
+        private sealed class OldProfile
+        {
+            public OldBest[] bestScores;
+            public string[] seenHints;
+        }
+
+        [Serializable]
+        private sealed class OldBest
+        {
+            public string gameId;
+            public int score;
         }
     }
 }
