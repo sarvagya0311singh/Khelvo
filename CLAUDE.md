@@ -5,7 +5,7 @@ One Android app with many short mini games. Offline, portrait, for players aged 
 - **Launch games:** Number Merge, Hand Cricket (vs CPU), Sky Stack, Dots and Boxes (vs CPU). Sky Stack replaced the old 2D Tower Stack. Its folder, assembly and id are still `TowerStack` / `tower-stack`.
 - **Later:** Brick Breaker, Fruit Slice, then more.
 - **Later revenue:** ads, plus one "Remove Ads" purchase.
-- **Status:** shared game system and all four launch games are built. Sky Stack has its final neon look and sounds. The other games and Home are still plain. See "Known issues". No other games, ads, purchases, analytics, login, coins or online features yet.
+- **Status:** shared game system and all four launch games are built. The lobby, Settings and all games share one neon look. Only Sky Stack has its own sounds. See "Known issues". No other games, ads, purchases, analytics, login, coins or online features yet.
 
 The owner is new to Unity. Explain things in simple words.
 
@@ -58,7 +58,7 @@ Our files go in `Khelvo/Assets/_Khelvo/`:
 
 ## How the app fits together
 
-Scenes: `Boot` opens `Home`. `Home` shows a card for each game in `Settings/GameCatalogue.asset`. Tapping a card opens `GameShell`, which loads the game's own scene next to it.
+Scenes: `Boot` opens `Home`. `Home` is the lobby. It shows a card for each game in `Settings/GameCatalogue.asset`. Tapping a card opens `GameShell`, which loads the game's own scene next to it.
 
 `GameShell` gives every game the top bar, pause menu, result screen, back button, auto-pause and best score. It knows only the game contract, never a particular game.
 
@@ -75,7 +75,8 @@ Every game has one component that inherits `Khelvo.Core.MiniGame`.
 | `HandleBack()` | Return true if the game closed its own message |
 
 - The game calls `SetScore(score)` when the score changes, and `Finish(outcome)` once at the end (`Win`, `Lose` or `Draw`). `Finish(outcome, details)` shows the game's own lines on the result screen instead of score and best.
-- Override `RestartWarning` or `HomeWarning` to make the pause menu ask "Are you sure?" first. Return null for no question.
+- Override `RestartWarning` to make the pause menu ask "Are you sure?" first. Return null for no question. Home never asks: it saves and leaves at once.
+- Call `SetStatus("5 - 3", "You vs CPU (Easy)")` to put the game's own words in the top bar. Without it the bar shows score and best for a solo game, and the game's name for a CPU game.
 - Use `OnTick()`, not Unity's `Update()`. It runs only while playing. `PlaySeconds` counts by itself.
 - `Context` gives the game its save slot, light vibration, first-time hint flag and CPU difficulty. The app always passes Medium. Hand Cricket has its own setup screen and ignores it.
 - Keep rules in plain C# with no Unity code, and take random numbers through `IRandomSource` so tests can control them.
@@ -85,14 +86,37 @@ Every game has one component that inherits `Khelvo.Core.MiniGame`.
 - `Context.Haptics` has `Tap()` (light) and `Strong()`. Both obey the Vibration setting.
 - Sound needs no check in a game: the app sets the volume of everything to 0 when Sound is off.
 
+### The shared look
+
+- `Settings/KhelvoTheme.asset` holds the shared colours, fonts, text sizes and button and message pictures. Change the look there, not in scenes.
+- Every text and picture gets its look from a `ThemedGraphic`. Turn on its **Font Only** when a script sets the colour.
+- `Art/Neon/` holds the shared pictures and the night sky. `NightSky.mat` is for the lobby, and the calmer `NightSkyCalm.mat` is for games. Put it on a full-screen `Background` image. No blur or post effects.
+- `Art/Logos/` holds the logos and icons. Their drawings and `export.swift` are in `Art/Logos/Source~/`. After changing a drawing, run `swift export.swift` in that folder.
+- Every button is at least 144 units, which is 48 dp on a small phone.
+
+### The lobby
+
+- `HomeScreen` makes one `LobbyCard` per game. `CardGrid` uses 2 columns on phones, and 3 or 4 on wider screens.
+- A card's logo, colour and tag come from the game's definition. The tag comes from its Type.
+- The line on the card and the "Continue" words come from the game's `GameCardReader`. It only reads the save, and never changes it.
+- `PlayerProfile.RecentGames` remembers what was opened last, for the Continue card.
+- `Prefabs/Wordmark.prefab` is the KHELVO logo. Replace it there.
+- New lobby buttons go into `TopBar/Buttons` in `Home.unity`. They line up by themselves.
+- `CardMotion` moves the cards. All of them are in place within 0.4 seconds, and they can be tapped at once. `ScreenFade` is the short fade between the lobby and a game.
+
+### The bar inside games
+
+- `Prefabs/GameTopBar.prefab` is the one bar for every game: home, words in the middle, pause. Its line and small words take the game's accent colour.
+- It catches touches, so a tap on it is never a move. A game that reads touches itself must ignore those that start on it, as `TapInput` and `SwipeInput` do.
+- New buttons go into its `LeftButtons` or `RightButtons`.
+
 ### A game with its own look
 
-These are optional fields in the game's definition. Leave them empty to keep the shared look.
+These are optional fields in the game's definition.
 
-- **Theme:** another `KhelvoTheme` asset with its own colours, fonts, text materials and button pictures. `GameShell` gives it to its top bar, pause menu and result screen through `ThemedGraphic.Use()`.
-- **Shows Own Score:** hides the shared score and best, for a game that draws them itself.
+- **Theme:** another `KhelvoTheme` asset with its own colours, fonts, text materials and button pictures. `GameShell` gives it to its top bar, pause menu and result screen through `ThemedGraphic.Use()`. Sky Stack uses `Games/TowerStack/SkyStackTheme.asset`.
 - **Records Version:** raise it when new rules make old best scores unfair. Old ones are then ignored.
-- A theme with a see-through Surface colour has no message box, so an "Are you sure?" question would sit on top of the pause menu's words. Give Surface a colour before using `RestartWarning` or `HomeWarning` with such a theme.
+- A theme with a see-through Surface colour has no message box, so an "Are you sure?" question would sit on top of the pause menu's words. Give Surface a colour before using `RestartWarning` with such a theme.
 - Fonts live in `Fonts/`, with licences in `Fonts/Licences/`. Every font must also be named in `Settings/Credits.txt`, which Settings > Credits shows. The font files made for text hold only the letters we use, so add new letters to them before using new symbols.
 
 ### Saves
@@ -168,16 +192,20 @@ Sky Stack is the example to follow. Use this for any game where the moment of a 
 2. Write the rules in plain C#, with tests in `Tests/EditMode/`. Add the new assembly to `Khelvo.Tests.EditMode.asmdef`.
 3. Write a class that inherits `MiniGame`.
 4. Make the scene `Games/<Name>/<Name>.unity` with exactly one `MiniGame`. Leave the top 220 units of the safe area free for the top bar. Do not add an `EventSystem` or `AudioListener`, because `GameShell` has them. Add a camera only if the game draws outside a Canvas.
-5. Create its definition with **Create > Khelvo > Game Definition**. Never change the `id` after release.
-6. Add the definition to `Settings/GameCatalogue.asset`, and the scene to the build's scene list.
-7. Run the tests. `GameCatalogueTests` reports anything missed in steps 4 to 6.
+5. Draw its logo as an SVG in `Art/Logos/Source~/`: square, see-through background, no words, same thick glowing lines. Export it, and set it to a Sprite in Unity.
+6. Write a small class that inherits `GameCardReader`, and make its asset. Use `GameCardInfo.ForScore` or `ForWins`.
+7. Create its definition with **Create > Khelvo > Game Definition**. Fill in the logo, accent colour, type and card reader. Never change the `id` after release.
+8. Add the definition to `Settings/GameCatalogue.asset`, and the scene to the build's scene list. Its card then appears by itself.
+9. Run the tests. `GameCatalogueTests` reports anything missed in steps 4 to 8.
 
 ## Known issues and unfinished items
 
 **All games**
-- The look is plain and temporary. Only Sky Stack has its own look and sound.
+- Only Sky Stack has sounds.
+- Hand Cricket's hands and the number tiles are still simple shapes.
+- Players who switch off animations on their phone still see the short card and fade animations.
+- For games played before the lobby redesign, the app does not know which was last. The Continue card then uses the lobby's order.
 - The real back gesture, vibration, tablets and folding phones have not been tested on a device.
-- "Best" in the top bar and on Home is always the highest score, so it means different things: points, runs, or boxes in one match.
 - `ChoiceButton` and `MessageDialog` exist in both Hand Cricket and Dots and Boxes. Move them to `Core` if a third game needs them.
 - The APK is a development build signed with the debug key. A release build has not been made.
 - The Editor sometimes changes `Assets/TextMesh Pro/.../LiberationSans SDF.asset` by itself. Do not commit that change.
@@ -188,14 +216,13 @@ Sky Stack is the example to follow. Use this for any game where the moment of a 
 
 **Sky Stack**
 - Frame rate has been measured only on a computer, not on a phone.
-- The top bar is simple on purpose, because the lobby redesign will replace it.
 - The best height and best perfect streak of all time are saved but not shown.
 - The shake is not turned off for players who switch off animations on their phone. The spec asks for this on the web.
 - Continuing once after a miss is ready in the rules, but nothing uses it.
 
 **Dots and Boxes**
 - Hard's thinking time has been measured only on a computer. The time limit applies on phones too, but a slow phone plays fewer practice games, so Hard may be slightly weaker there.
-- "Best" does not say which board size it came from.
+- The wins on its card are for all board sizes and difficulties together.
 
 ## Commands
 
@@ -238,7 +265,6 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Not linked to Unity Cloud.
 - **2026-12-22:** Removed 12 unused template packages and the template's sample files.
 - **2026-12-22:** Use Unity's built-in `SafeArea` component instead of our own.
-- **2026-12-22:** Colours and sizes in the theme are placeholders. The visual style is not decided.
 - **2026-12-22:** Number Merge counts as a win once 2048 is reached, even if the player keeps going and gets stuck later.
 - **2026-12-22:** Vibration uses Android's light touch feedback, which needs no permission and follows the phone's own setting.
 - **2026-12-22:** Avoid static fields. Unity 6.7 warns about them because Play mode does not reset them. Where one is needed, use `[AutoStaticsCleanup]`, as in `AppSession`.
@@ -249,3 +275,6 @@ The `Android-Dev` build profile makes a development build signed with Unity's de
 - **2026-12-22:** Dots and Boxes has its own copies of two small Hand Cricket screen classes, so that Hand Cricket stayed unchanged.
 - **2026-12-23:** Sky Stack replaced Tower Stack. Old Tower Stack records and saves are ignored, because the rules are different.
 - **2026-12-23:** Sky Stack's slab edges are 1.5 dp thick, not 1 pixel as on the web, so they show on phones. Panels have no blur.
+- **2026-12-23:** The lobby, Settings and all games share the dark neon look that started in Sky Stack.
+- **2026-12-23:** Home inside a game saves and returns at once, without a question. Restart still asks in Hand Cricket and Dots and Boxes.
+- **2026-12-23:** Sky Stack's score and best moved from its own boxes into the shared bar.
