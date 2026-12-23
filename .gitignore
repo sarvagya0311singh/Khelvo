@@ -52,3 +52,6 @@ test-results*.xml
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# Keep the drawings of our logos. Unity ignores folders that end in ~
+!Khelvo/Assets/_Khelvo/Art/Logos/Source~/

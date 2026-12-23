@@ -1,0 +1,21 @@
+<!-- Khelvo logo: Sky Stack. Edit this file, then run export.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<path d="M244 240 L412 332 L412 390 L244 482 L76 390 L76 332 Z" fill="none" stroke="#ff2e97" stroke-width="50" stroke-opacity="0.05" stroke-linejoin="round"/>
+<path d="M244 240 L412 332 L412 390 L244 482 L76 390 L76 332 Z" fill="none" stroke="#ff2e97" stroke-width="36" stroke-opacity="0.09" stroke-linejoin="round"/>
+<path d="M244 240 L412 332 L412 390 L244 482 L76 390 L76 332 Z" fill="none" stroke="#ff2e97" stroke-width="22" stroke-opacity="0.16" stroke-linejoin="round"/>
+<path d="M244 240 L412 332 L244 424 L76 332 Z" fill="#ff43a1" stroke="#ffb0d7" stroke-width="9" stroke-linejoin="round"/>
+<path d="M76 332 L244 424 L244 482 L76 390 Z" fill="#b82374" stroke="#ffb0d7" stroke-width="9" stroke-linejoin="round"/>
+<path d="M244 424 L412 332 L412 390 L244 482 Z" fill="#881c5c" stroke="#ffb0d7" stroke-width="9" stroke-linejoin="round"/>
+<path d="M286 146 L454 238 L454 296 L286 388 L118 296 L118 238 Z" fill="none" stroke="#ff7a45" stroke-width="50" stroke-opacity="0.05" stroke-linejoin="round"/>
+<path d="M286 146 L454 238 L454 296 L286 388 L118 296 L118 238 Z" fill="none" stroke="#ff7a45" stroke-width="36" stroke-opacity="0.09" stroke-linejoin="round"/>
+<path d="M286 146 L454 238 L454 296 L286 388 L118 296 L118 238 Z" fill="none" stroke="#ff7a45" stroke-width="22" stroke-opacity="0.16" stroke-linejoin="round"/>
+<path d="M286 146 L454 238 L286 330 L118 238 Z" fill="#ff8758" stroke="#ffccb8" stroke-width="9" stroke-linejoin="round"/>
+<path d="M118 238 L286 330 L286 388 L118 296 Z" fill="#b8583a" stroke="#ffccb8" stroke-width="9" stroke-linejoin="round"/>
+<path d="M286 330 L454 238 L454 296 L286 388 Z" fill="#884234" stroke="#ffccb8" stroke-width="9" stroke-linejoin="round"/>
+<path d="M232 52 L400 144 L400 202 L232 294 L64 202 L64 144 Z" fill="none" stroke="#ffc857" stroke-width="50" stroke-opacity="0.05" stroke-linejoin="round"/>
+<path d="M232 52 L400 144 L400 202 L232 294 L64 202 L64 144 Z" fill="none" stroke="#ffc857" stroke-width="36" stroke-opacity="0.09" stroke-linejoin="round"/>
+<path d="M232 52 L400 144 L400 202 L232 294 L64 202 L64 144 Z" fill="none" stroke="#ffc857" stroke-width="22" stroke-opacity="0.16" stroke-linejoin="round"/>
+<path d="M232 52 L400 144 L232 236 L64 144 Z" fill="#ffce68" stroke="#ffeabf" stroke-width="9" stroke-linejoin="round"/>
+<path d="M64 144 L232 236 L232 294 L64 202 Z" fill="#b88f47" stroke="#ffeabf" stroke-width="9" stroke-linejoin="round"/>
+<path d="M232 236 L400 144 L400 202 L232 294 Z" fill="#88693c" stroke="#ffeabf" stroke-width="9" stroke-linejoin="round"/>
+</svg>

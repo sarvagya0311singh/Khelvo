@@ -1,0 +1,36 @@
+<!-- Khelvo logo: Hand Cricket. Edit this file, then run export.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 392 300) translate(0 -20)">
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" stroke="#ffc857" stroke-width="56" stroke-opacity="0.05"/>
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" stroke="#ffc857" stroke-width="44" stroke-opacity="0.08"/>
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" stroke="#ffc857" stroke-width="33" stroke-opacity="0.13"/>
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" stroke="#ffc857" stroke-width="23" stroke-opacity="0.22"/>
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" fill="#ac8644" fill-opacity="1" stroke="#ffc857" stroke-width="14"/>
+  <path d="M352 262 L418 262 Q432 262 432 276 L432 440 Q432 470 392 470 Q352 470 352 440 Z" stroke="#fff0d0" stroke-width="4.5"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" transform="rotate(24 392 300) translate(0 -20)">
+  <path d="M392 238 L392 128" stroke="#ffc857" stroke-width="68" stroke-opacity="0.05"/>
+  <path d="M392 238 L392 128" stroke="#ffc857" stroke-width="56" stroke-opacity="0.08"/>
+  <path d="M392 238 L392 128" stroke="#ffc857" stroke-width="45" stroke-opacity="0.13"/>
+  <path d="M392 238 L392 128" stroke="#ffc857" stroke-width="35" stroke-opacity="0.22"/>
+  <path d="M392 238 L392 128" fill="#5e4733" fill-opacity="1" stroke="#ffc857" stroke-width="26"/>
+  <path d="M392 238 L392 128" stroke="#fff0d0" stroke-width="8.3"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" stroke="#3dffc5" stroke-width="56" stroke-opacity="0.05"/>
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" stroke="#3dffc5" stroke-width="44" stroke-opacity="0.08"/>
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" stroke="#3dffc5" stroke-width="33" stroke-opacity="0.13"/>
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" stroke="#3dffc5" stroke-width="23" stroke-opacity="0.22"/>
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" fill="#226760" fill-opacity="1" stroke="#3dffc5" stroke-width="14"/>
+  <path d="M118 330 L64 262 Q48 240 66 224 Q86 210 104 230 L134 264 L122 138 Q121 112 144 110 Q167 109 170 134 L180 234 L186 104 Q188 78 211 79 Q234 80 234 106 L232 234 L252 124 Q257 100 279 104 Q301 109 297 134 L280 246 L306 186 Q317 165 336 173 Q355 182 347 205 L316 318 Q300 428 212 430 Q156 430 118 330 Z" stroke="#c9ffef" stroke-width="4.5"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="360" cy="78" r="42" stroke="#ff2e97" stroke-width="56" stroke-opacity="0.05"/>
+  <circle cx="360" cy="78" r="42" stroke="#ff2e97" stroke-width="44" stroke-opacity="0.08"/>
+  <circle cx="360" cy="78" r="42" stroke="#ff2e97" stroke-width="33" stroke-opacity="0.13"/>
+  <circle cx="360" cy="78" r="42" stroke="#ff2e97" stroke-width="23" stroke-opacity="0.22"/>
+  <circle cx="360" cy="78" r="42" fill="#b82374" fill-opacity="1" stroke="#ff2e97" stroke-width="14"/>
+  <circle cx="360" cy="78" r="42" stroke="#ffc4e2" stroke-width="4.5"/>
+</g>
+<path d="M336 52 Q360 78 336 104 M384 52 Q360 78 384 104" fill="none" stroke="#ffd9ec" stroke-width="6" stroke-linecap="round"/>
+</svg>

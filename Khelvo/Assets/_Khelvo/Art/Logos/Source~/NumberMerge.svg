@@ -1,0 +1,71 @@
+<!-- Khelvo logo: Number Merge. Edit this file, then run export.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="46" y="212" width="248" height="248" rx="54" stroke="#ff7a45" stroke-width="58" stroke-opacity="0.05"/>
+  <rect x="46" y="212" width="248" height="248" rx="54" stroke="#ff7a45" stroke-width="46" stroke-opacity="0.08"/>
+  <rect x="46" y="212" width="248" height="248" rx="54" stroke="#ff7a45" stroke-width="35" stroke-opacity="0.13"/>
+  <rect x="46" y="212" width="248" height="248" rx="54" stroke="#ff7a45" stroke-width="25" stroke-opacity="0.22"/>
+  <rect x="46" y="212" width="248" height="248" rx="54" fill="#b8583a" fill-opacity="1" stroke="#ff7a45" stroke-width="16"/>
+  <rect x="46" y="212" width="248" height="248" rx="54" stroke="#ffdacb" stroke-width="5.1"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="218" y="52" width="248" height="248" rx="54" stroke="#ffc857" stroke-width="58" stroke-opacity="0.05"/>
+  <rect x="218" y="52" width="248" height="248" rx="54" stroke="#ffc857" stroke-width="46" stroke-opacity="0.08"/>
+  <rect x="218" y="52" width="248" height="248" rx="54" stroke="#ffc857" stroke-width="35" stroke-opacity="0.13"/>
+  <rect x="218" y="52" width="248" height="248" rx="54" stroke="#ffc857" stroke-width="25" stroke-opacity="0.22"/>
+  <rect x="218" y="52" width="248" height="248" rx="54" fill="#b88f47" fill-opacity="1" stroke="#ffc857" stroke-width="16"/>
+  <rect x="218" y="52" width="248" height="248" rx="54" stroke="#fff0d0" stroke-width="5.1"/>
+</g>
+<rect x="192" y="186" width="128" height="140" rx="62" fill="#fff3cf" fill-opacity="0.1"/>
+<rect x="202" y="196" width="108" height="120" rx="52" fill="#fff3cf" fill-opacity="0.18"/>
+<rect x="211" y="205" width="90" height="102" rx="43" fill="#fff3cf" fill-opacity="0.35"/>
+<rect x="218" y="212" width="76" height="88" rx="34" fill="#fffaf0"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="172" y1="166" x2="142" y2="136" stroke="#ffc857" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="172" y1="166" x2="142" y2="136" stroke="#ffc857" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="172" y1="166" x2="142" y2="136" stroke="#ffc857" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="172" y1="166" x2="142" y2="136" stroke="#ffc857" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="172" y1="166" x2="142" y2="136" fill="#5e4733" fill-opacity="1" stroke="#ffc857" stroke-width="13"/>
+  <line x1="172" y1="166" x2="142" y2="136" stroke="#fff0d0" stroke-width="4.2"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="128" y1="176" x2="100" y2="166" stroke="#ffc857" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="128" y1="176" x2="100" y2="166" stroke="#ffc857" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="128" y1="176" x2="100" y2="166" stroke="#ffc857" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="128" y1="176" x2="100" y2="166" stroke="#ffc857" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="128" y1="176" x2="100" y2="166" fill="#5e4733" fill-opacity="1" stroke="#ffc857" stroke-width="13"/>
+  <line x1="128" y1="176" x2="100" y2="166" stroke="#fff0d0" stroke-width="4.2"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="182" y1="122" x2="172" y2="94" stroke="#ffc857" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="182" y1="122" x2="172" y2="94" stroke="#ffc857" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="182" y1="122" x2="172" y2="94" stroke="#ffc857" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="182" y1="122" x2="172" y2="94" stroke="#ffc857" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="182" y1="122" x2="172" y2="94" fill="#5e4733" fill-opacity="1" stroke="#ffc857" stroke-width="13"/>
+  <line x1="182" y1="122" x2="172" y2="94" stroke="#fff0d0" stroke-width="4.2"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="340" y1="346" x2="370" y2="376" stroke="#ff7a45" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="340" y1="346" x2="370" y2="376" stroke="#ff7a45" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="340" y1="346" x2="370" y2="376" stroke="#ff7a45" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="340" y1="346" x2="370" y2="376" stroke="#ff7a45" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="340" y1="346" x2="370" y2="376" fill="#5e2e2d" fill-opacity="1" stroke="#ff7a45" stroke-width="13"/>
+  <line x1="340" y1="346" x2="370" y2="376" stroke="#ffdacb" stroke-width="4.2"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="384" y1="336" x2="412" y2="346" stroke="#ff7a45" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="384" y1="336" x2="412" y2="346" stroke="#ff7a45" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="384" y1="336" x2="412" y2="346" stroke="#ff7a45" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="384" y1="336" x2="412" y2="346" stroke="#ff7a45" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="384" y1="336" x2="412" y2="346" fill="#5e2e2d" fill-opacity="1" stroke="#ff7a45" stroke-width="13"/>
+  <line x1="384" y1="336" x2="412" y2="346" stroke="#ffdacb" stroke-width="4.2"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <line x1="330" y1="390" x2="340" y2="418" stroke="#ff7a45" stroke-width="55" stroke-opacity="0.05"/>
+  <line x1="330" y1="390" x2="340" y2="418" stroke="#ff7a45" stroke-width="43" stroke-opacity="0.08"/>
+  <line x1="330" y1="390" x2="340" y2="418" stroke="#ff7a45" stroke-width="32" stroke-opacity="0.13"/>
+  <line x1="330" y1="390" x2="340" y2="418" stroke="#ff7a45" stroke-width="22" stroke-opacity="0.22"/>
+  <line x1="330" y1="390" x2="340" y2="418" fill="#5e2e2d" fill-opacity="1" stroke="#ff7a45" stroke-width="13"/>
+  <line x1="330" y1="390" x2="340" y2="418" stroke="#ffdacb" stroke-width="4.2"/>
+</g>
+</svg>

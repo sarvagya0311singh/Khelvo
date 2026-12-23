@@ -1,0 +1,5 @@
+<!-- Khelvo logo: settings icon. Edit this file, then run export.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<path d="M400.9 217.2 L458.9 220.2 L458.9 291.8 L400.9 294.8 L385.9 331.0 L424.7 374.2 L374.2 424.7 L331.0 385.9 L294.8 400.9 L291.8 458.9 L220.2 458.9 L217.2 400.9 L181.0 385.9 L137.8 424.7 L87.3 374.2 L126.1 331.0 L111.1 294.8 L53.1 291.8 L53.1 220.2 L111.1 217.2 L126.1 181.0 L87.3 137.8 L137.8 87.3 L181.0 126.1 L217.2 111.1 L220.2 53.1 L291.8 53.1 L294.8 111.1 L331.0 126.1 L374.2 87.3 L424.7 137.8 L385.9 181.0 Z" fill="none" stroke="#ffffff" stroke-width="34" stroke-linejoin="round"/>
+<circle cx="256" cy="256" r="62" fill="none" stroke="#ffffff" stroke-width="34"/>
+</svg>
