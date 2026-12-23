@@ -12,6 +12,10 @@ namespace Khelvo.Games.TowerStack
         [SerializeField] private CameraNumbers camera = new CameraNumbers();
         [SerializeField] private SlabLook slabs = new SlabLook();
         [SerializeField] private SkyLook sky = new SkyLook();
+        [SerializeField] private DustLook dust = new DustLook();
+        [SerializeField] private EffectNumbers effects = new EffectNumbers();
+        [SerializeField, Tooltip("The PERFECT value at 1 or 2 in a row.")]
+        private Color goodColor = new Color32(0x3D, 0xFF, 0xC5, 0xFF);
 
         [Header("Timing, in seconds")]
         [SerializeField, Range(0f, 1f)] private float ignoreTapsAtStart = 0.2f;
@@ -22,6 +26,9 @@ namespace Khelvo.Games.TowerStack
         public CameraNumbers Camera => camera;
         public SlabLook Slabs => slabs;
         public SkyLook Sky => sky;
+        public DustLook Dust => dust;
+        public EffectNumbers Effects => effects;
+        public Color GoodColor => goodColor;
         public float IgnoreTapsAtStart => ignoreTapsAtStart;
         public float ResultDelay => resultDelay;
         public int Countdown => countdown;
@@ -50,6 +57,7 @@ namespace Khelvo.Games.TowerStack
         public sealed class SlabLook
         {
             public float height = 0.55f;
+            [Tooltip("How much a slab glows in its own colour.")] public float glow = 0.22f;
             [Tooltip("The colours slabs move through, as the tower grows.")] public Color[] colors =
             {
                 new Color32(0xFF, 0x2E, 0x97, 0xFF), new Color32(0xFF, 0x7A, 0x45, 0xFF),
@@ -77,6 +85,52 @@ namespace Khelvo.Games.TowerStack
             public float starsAtGround = 0.25f;
             public float starLevels = 45f;
             public float scrollPerUnit = 0.012f;
+        }
+
+        [Serializable]
+        public sealed class DustLook
+        {
+            public int count = 170;
+            public Vector3 box = new Vector3(30f, 36f, 30f);
+            [Tooltip("Rising speed, in units per second.")] public float slowest = 0.15f;
+            public float fastest = 0.6f;
+            public Color[] colors =
+            {
+                new Color32(0xFF, 0xC8, 0x57, 0xFF), new Color32(0xFF, 0x2E, 0x97, 0xFF),
+                new Color32(0x5A, 0xD1, 0xFF, 0xFF), new Color32(0x3D, 0xFF, 0xC5, 0xFF),
+                new Color32(0xF6, 0xF0, 0xFF, 0xFF)
+            };
+        }
+
+        [Serializable]
+        public sealed class EffectNumbers
+        {
+            [Header("Flash of a slab that lands")]
+            public float flashGlow = 1.1f;
+            public float flashSeconds = 0.35f;
+
+            [Header("Ring after a perfect drop")]
+            public float ringSeconds = 0.7f;
+            public float ringBorder = 0.07f;
+            public float ringAbove = 0.01f;
+            public float ringGrowth = 0.9f;
+            public float ringExtra = 0.6f;
+
+            [Header("Falling pieces")]
+            public float gravity = 26f;
+            public float cutSpeed = 1.6f;
+            public float cutLift = 1.2f;
+            public float cutSpin = 3.2f;
+            [Tooltip("Share of the sliding speed a missed slab keeps.")] public float missSpeedShare = 0.4f;
+            public float missLift = 0.5f;
+            public float missSpin = 2.2f;
+            public float edgeFadeStart = 1.2f;
+            public float edgeFadeEnd = 2.2f;
+            public float pieceSeconds = 2.4f;
+
+            [Header("Screen shake")]
+            public float cutShake = 0.12f;
+            public float missShake = 0.35f;
         }
 
         [Serializable]

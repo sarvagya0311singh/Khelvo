@@ -8,12 +8,18 @@ namespace Khelvo.Games.TowerStack
     {
         private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
 
+        private static readonly int EdgeOpacityId = Shader.PropertyToID("_EdgeOpacity");
+
         private Material material;
+        private float fullEdgeOpacity;
+
+        public bool IsShown => gameObject.activeSelf;
 
         public void Prepare(Mesh unitCube)
         {
             GetComponent<MeshFilter>().sharedMesh = unitCube;
             material = GetComponent<MeshRenderer>().material;
+            fullEdgeOpacity = material.GetFloat(EdgeOpacityId);
         }
 
         public void Show(Vector3 center, Vector3 size, Color color)
@@ -23,6 +29,9 @@ namespace Khelvo.Games.TowerStack
             material.SetColor(ColorId, color);
             gameObject.SetActive(true);
         }
+
+        /// <summary>1 is the normal look and 0 hides the bright edges.</summary>
+        public void SetEdgeOpacity(float part) => material.SetFloat(EdgeOpacityId, fullEdgeOpacity * part);
 
         public void Hide() => gameObject.SetActive(false);
 

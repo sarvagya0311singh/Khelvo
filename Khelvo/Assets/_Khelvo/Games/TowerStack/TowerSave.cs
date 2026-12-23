@@ -37,13 +37,13 @@ namespace Khelvo.Games.TowerStack
         }
 
         /// <summary>Updates the records and the saved game. A game that has ended is never kept.</summary>
-        public void Record(TowerRules rules, int bestScoreBefore, float playSeconds)
+        public void Record(TowerRules rules, float playSeconds)
         {
             bestScore = Math.Max(bestScore, rules.Score);
             bestHeight = Math.Max(bestHeight, rules.Height);
             bestStreak = Math.Max(bestStreak, rules.BestStreak);
             hasGame = !rules.IsOver && rules.Height > 0;
-            game = hasGame ? rules.ToState(bestScoreBefore, playSeconds) : null;
+            game = hasGame ? rules.ToState(playSeconds) : null;
         }
 
         // Old records and games cannot be compared with the new rules, so everything starts again.

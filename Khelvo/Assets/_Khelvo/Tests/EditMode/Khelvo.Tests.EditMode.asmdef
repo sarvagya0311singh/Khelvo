@@ -3,6 +3,7 @@
     "rootNamespace": "Khelvo.Tests",
     "references": [
         "Khelvo.Core",
+        "Unity.TextMeshPro",
         "Khelvo.App",
         "Khelvo.Games.NumberMerge",
         "Khelvo.Games.DotsAndBoxes",

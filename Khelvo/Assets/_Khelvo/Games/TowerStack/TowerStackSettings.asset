@@ -39,6 +39,7 @@ MonoBehaviour:
     shakeFade: 1.4
   slabs:
     height: 0.55
+    glow: 0.22
     colors:
     - {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
     - {r: 1, g: 0.47843137, b: 0.27058825, a: 1}
@@ -69,6 +70,38 @@ MonoBehaviour:
     starsAtGround: 0.25
     starLevels: 45
     scrollPerUnit: 0.012
+  dust:
+    count: 170
+    box: {x: 30, y: 36, z: 30}
+    slowest: 0.15
+    fastest: 0.6
+    colors:
+    - {r: 1, g: 0.78431374, b: 0.34117648, a: 1}
+    - {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
+    - {r: 0.3529412, g: 0.81960785, b: 1, a: 1}
+    - {r: 0.23921569, g: 1, b: 0.77254903, a: 1}
+    - {r: 0.9647059, g: 0.9411765, b: 1, a: 1}
+  effects:
+    flashGlow: 1.1
+    flashSeconds: 0.35
+    ringSeconds: 0.7
+    ringBorder: 0.07
+    ringAbove: 0.01
+    ringGrowth: 0.9
+    ringExtra: 0.6
+    gravity: 26
+    cutSpeed: 1.6
+    cutLift: 1.2
+    cutSpin: 3.2
+    missSpeedShare: 0.4
+    missLift: 0.5
+    missSpin: 2.2
+    edgeFadeStart: 1.2
+    edgeFadeEnd: 2.2
+    pieceSeconds: 2.4
+    cutShake: 0.12
+    missShake: 0.35
+  goodColor: {r: 0.23921569, g: 1, b: 0.77254903, a: 1}
   ignoreTapsAtStart: 0.2
   resultDelay: 1.1
   countdown: 3

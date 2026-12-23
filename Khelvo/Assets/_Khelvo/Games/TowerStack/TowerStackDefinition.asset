@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: TowerStackDefinition
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.GameDefinition
   id: tower-stack
-  displayName: Tower Stack
+  displayName: Sky Stack
   icon: {fileID: 21300000, guid: 76f7e9ef9e0ec4cec8f46879c1bd0f96, type: 3}
   sceneName: TowerStack
   type: 0
+  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  showsOwnScore: 1
+  recordsVersion: 2

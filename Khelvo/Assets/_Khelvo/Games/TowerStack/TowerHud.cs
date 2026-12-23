@@ -1,44 +1,56 @@
 using System;
+using Khelvo.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Khelvo.Games.TowerStack
 {
-    /// <summary>The words over the game: height, streak, "Perfect!", countdown and the first-time hint.</summary>
+    /// <summary>The words over the game: the four values, "PERFECT", the countdown and the start screen.</summary>
     public sealed class TowerHud : MonoBehaviour
     {
-        private const int SmallestStreakShown = 2;
+        // The spec's sizes are for a phone 375 wide. Our screens are 1080 wide.
+        private const float UnitsPerSpecPixel = 1080f / 375f;
 
+        [SerializeField] private TowerStackSettings settings;
+        [SerializeField] private KhelvoTheme theme;
+        [SerializeField] private GameObject runChips;
         [SerializeField] private TMP_Text heightText;
         [SerializeField] private TMP_Text streakText;
+        [SerializeField] private Image streakChip;
+        [SerializeField] private Sprite normalChip;
+        [SerializeField] private Sprite hotChip;
+        [SerializeField] private TMP_Text scoreText;
+        [SerializeField] private TMP_Text bestText;
         [SerializeField] private TMP_Text perfectText;
         [SerializeField] private TMP_Text countdownText;
-        [SerializeField] private GameObject hintPanel;
-        [SerializeField] private Button hintButton;
+        [SerializeField] private GameObject startScreen;
+        [SerializeField] private Button startButton;
 
-        private float perfectSecondsLeft;
+        private Vector2 perfectPlace;
+        private float perfectSeconds;
         private int shownCountdown;
 
-        public event Action HintClosed;
+        public event Action StartPressed;
 
-        public bool IsHintOpen => hintPanel.activeSelf;
-
-        public void ShowProgress(int height, int perfectStreak)
+        public void ShowProgress(TowerRules rules, int bestScore)
         {
-            heightText.text = height.ToString();
-            bool isShown = perfectStreak >= SmallestStreakShown;
-            streakText.gameObject.SetActive(isShown);
-            if (isShown)
-            {
-                streakText.text = $"{perfectStreak} perfect in a row";
-            }
+            heightText.text = rules.Height.ToString();
+            scoreText.text = rules.Score.ToString();
+            bestText.text = bestScore.ToString();
+            streakText.text = SkyWords.Streak(rules.Streak);
+            bool isHot = rules.Streak >= settings.Rules.perfectsToGrow;
+            streakChip.sprite = isHot ? hotChip : normalChip;
+            streakText.color = isHot ? theme.GetColor(ThemeColor.Accent)
+                : rules.Streak > 0 ? settings.GoodColor : theme.GetColor(ThemeColor.Text);
         }
 
-        public void ShowPerfect(float seconds)
+        public void ShowPerfect(int streak)
         {
-            perfectSecondsLeft = seconds;
+            perfectText.text = SkyWords.Perfect(streak);
+            perfectSeconds = 0f;
             perfectText.gameObject.SetActive(true);
+            PlacePerfect();
         }
 
         /// <summary>Shows the number, or nothing for 0.</summary>
@@ -60,13 +72,15 @@ namespace Khelvo.Games.TowerStack
             ShowCountdown(0);
         }
 
-        public void OpenHint() => hintPanel.SetActive(true);
-
-        public void CloseHint()
+        /// <summary>The start screen hides height and streak, because no game is running yet.</summary>
+        public void ShowStartScreen(bool isShown)
         {
-            hintPanel.SetActive(false);
-            HintClosed?.Invoke();
+            startScreen.SetActive(isShown);
+            runChips.SetActive(!isShown);
         }
+
+        /// <summary>Keeps the start screen's words from showing through the pause menu.</summary>
+        public void HideForPause() => startScreen.SetActive(false);
 
         public void Tick(float seconds)
         {
@@ -75,19 +89,31 @@ namespace Khelvo.Games.TowerStack
                 return;
             }
 
-            perfectSecondsLeft -= seconds;
-            if (perfectSecondsLeft <= 0f)
+            perfectSeconds += seconds;
+            if (perfectSeconds >= PerfectMotion.Seconds)
             {
                 perfectText.gameObject.SetActive(false);
+                return;
             }
+
+            PlacePerfect();
         }
 
         private void Awake()
         {
-            hintPanel.SetActive(false);
-            countdownText.gameObject.SetActive(false);
+            perfectPlace = perfectText.rectTransform.anchoredPosition;
             perfectText.gameObject.SetActive(false);
-            hintButton.onClick.AddListener(CloseHint);
+            countdownText.gameObject.SetActive(false);
+            startScreen.SetActive(false);
+            startButton.onClick.AddListener(() => StartPressed?.Invoke());
+        }
+
+        private void PlacePerfect()
+        {
+            (float opacity, float height, float size) = PerfectMotion.At(perfectSeconds);
+            perfectText.alpha = opacity;
+            perfectText.rectTransform.anchoredPosition = perfectPlace + Vector2.up * (height * UnitsPerSpecPixel);
+            perfectText.rectTransform.localScale = Vector3.one * size;
         }
     }
 }

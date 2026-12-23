@@ -74,11 +74,10 @@ namespace Khelvo.Games.TowerStack
             return true;
         }
 
-        public TowerState ToState(int bestScoreBefore, float playSeconds) => new TowerState
+        public TowerState ToState(float playSeconds) => new TowerState
         {
             offsets = offsets.ToArray(),
             continuedAt = continuedAt,
-            bestScoreBefore = bestScoreBefore,
             playSeconds = playSeconds
         };
 
@@ -86,8 +85,7 @@ namespace Khelvo.Games.TowerStack
         public static bool TryRestore(TowerSettings settings, TowerState state, out TowerRules rules)
         {
             rules = null;
-            if (state?.offsets == null || state.bestScoreBefore < 0
-                || !(state.playSeconds >= 0f) || float.IsInfinity(state.playSeconds))
+            if (state?.offsets == null || !(state.playSeconds >= 0f) || float.IsInfinity(state.playSeconds))
             {
                 return false;
             }

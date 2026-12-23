@@ -14,9 +14,6 @@ namespace Khelvo.Games.TowerStack
 
         /// <summary>How many slabs were placed when the player continued after a miss, or -1.</summary>
         public int continuedAt = -1;
-
-        /// <summary>The best score when this game began.</summary>
-        public int bestScoreBefore;
         public float playSeconds;
     }
 }

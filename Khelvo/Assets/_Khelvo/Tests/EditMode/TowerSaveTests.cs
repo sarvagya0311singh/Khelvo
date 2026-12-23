@@ -107,7 +107,6 @@ namespace Khelvo.Tests
                 state => state.offsets[1] = 3.5,
                 state => state.offsets[1] = 99,
                 state => state.playSeconds = -1f,
-                state => state.bestScoreBefore = -1,
                 state => state.continuedAt = 7
             };
             foreach (Action<TowerState> damage in damages)
@@ -116,7 +115,7 @@ namespace Khelvo.Tests
                 Drop(rules, 0);
                 Drop(rules, 0);
                 var save = new TowerSave();
-                save.Record(rules, 0, 0f);
+                save.Record(rules, 0f);
                 damage(save.game);
                 slot.Write(TowerSave.Version, save);
                 TowerSave loaded = TowerSave.Load(slot, settings, out TowerRules none);
@@ -134,7 +133,7 @@ namespace Khelvo.Tests
         private void Write(TowerRules rules)
         {
             var save = new TowerSave();
-            save.Record(rules, 0, 0f);
+            save.Record(rules, 0f);
             slot.Write(TowerSave.Version, save);
         }
 

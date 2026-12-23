@@ -215,7 +215,7 @@ namespace Khelvo.Tests
             Assert.That(rules.Streak, Is.EqualTo(2));
             Assert.That(rules.Score, Is.EqualTo(10));
 
-            Assert.That(TowerRules.TryRestore(settings, rules.ToState(0, 0f), out TowerRules loaded), Is.True);
+            Assert.That(TowerRules.TryRestore(settings, rules.ToState(0f), out TowerRules loaded), Is.True);
             Assert.That(loaded.Streak, Is.EqualTo(2));
             Assert.That(loaded.Score, Is.EqualTo(10));
             DropAt(loaded, 3.5);

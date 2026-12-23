@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace Khelvo.Games.TowerStack
 {
-    /// <summary>Connects the rules, the exact clock, taps, the picture and the save file.</summary>
+    /// <summary>Connects the rules, the exact clock, taps, the picture, the sounds and the save file.</summary>
     public sealed class TowerStackGame : MiniGame
     {
         private enum Step
         {
-            Hint,
+            StartScreen,
             Countdown,
             Moving,
             Missing
@@ -17,14 +17,16 @@ namespace Khelvo.Games.TowerStack
         [SerializeField] private TowerStackSettings settings;
         [SerializeField] private TowerView tower;
         [SerializeField] private SkyCamera skyCamera;
-        [SerializeField] private SkyView sky;
+        [SerializeField] private SkyStage stage;
+        [SerializeField] private DropEffects effects;
+        [SerializeField] private SkySounds sounds;
         [SerializeField] private TapInput tapInput;
         [SerializeField] private TowerHud hud;
+        [SerializeField] private KhelvoTheme theme;
 
         private readonly BlockClock clock = new BlockClock();
         private TowerSave save;
         private TowerRules rules;
-        private int bestScoreBefore;
 
         private Step step;
         private float stepSeconds;
@@ -34,68 +36,51 @@ namespace Khelvo.Games.TowerStack
         // One steady time for the whole frame, on the same clock as the touch times.
         private double FrameTime => Time.unscaledTimeAsDouble + realTimeOffset;
 
-        public override bool HandleBack()
-        {
-            if (!hud.IsHintOpen)
-            {
-                return false;
-            }
-
-            hud.CloseHint();
-            return true;
-        }
-
         protected override void OnStartGame()
         {
             save = TowerSave.Load(Context.Save, settings.Rules, out rules);
-            needsCountdown = rules != null;
             if (rules != null)
             {
-                bestScoreBefore = save.game.bestScoreBefore;
                 PlaySeconds = save.game.playSeconds;
                 SetScore(rules.Score);
-            }
-            else
-            {
-                rules = new TowerRules(settings.Rules);
-                bestScoreBefore = save.bestScore;
-            }
-
-            ShowTower();
-            if (Context.HasSeenHint)
-            {
+                needsCountdown = true;
+                ShowTower();
                 StartSlab();
             }
             else
             {
-                SetStep(Step.Hint);
-                hud.OpenHint();
+                rules = new TowerRules(settings.Rules);
+                ShowTower();
+                skyCamera.Circle();
+                hud.ShowStartScreen(true);
+                SetStep(Step.StartScreen);
             }
         }
 
         protected override void OnRestartGame()
         {
             rules = new TowerRules(settings.Rules);
-            bestScoreBefore = save.bestScore;
-            needsCountdown = false;
             SaveGame();
-            ShowTower();
-            if (!hud.IsHintOpen)
-            {
-                StartSlab();
-            }
+            StartRun();
         }
 
         protected override void OnPauseGame()
         {
             clock.Stop(Time.realtimeSinceStartupAsDouble);
+            stage.enabled = false;
+            hud.HideForPause();
             needsCountdown = true;
             SaveGame();
         }
 
         protected override void OnResumeGame()
         {
-            if (step == Step.Moving || step == Step.Countdown)
+            stage.enabled = true;
+            if (step == Step.StartScreen)
+            {
+                hud.ShowStartScreen(true);
+            }
+            else if (step == Step.Moving || step == Step.Countdown)
             {
                 SetStep(Step.Countdown);
             }
@@ -107,8 +92,6 @@ namespace Khelvo.Games.TowerStack
         {
             float seconds = Time.unscaledDeltaTime;
             stepSeconds += seconds;
-            skyCamera.Tick(seconds);
-            sky.Tick(seconds, skyCamera.FocusY);
             hud.Tick(seconds);
 
             switch (step)
@@ -132,7 +115,7 @@ namespace Khelvo.Games.TowerStack
         private void Awake()
         {
             tapInput.Tapped += OnTapped;
-            hud.HintClosed += OnHintClosed;
+            hud.StartPressed += OnStartPressed;
         }
 
         private void SetStep(Step next)
@@ -145,7 +128,9 @@ namespace Khelvo.Games.TowerStack
         {
             clock.Reset();
             hud.ClearMessages();
-            hud.ShowProgress(rules.Height, rules.Streak);
+            hud.ShowProgress(rules, save.bestScore);
+            hud.ShowStartScreen(false);
+            effects.Clear();
             tower.ShowTower(rules);
             if (rules.Height > 0)
             {
@@ -157,9 +142,20 @@ namespace Khelvo.Games.TowerStack
             }
         }
 
-        private void OnHintClosed()
+        private void OnStartPressed()
         {
-            Context.MarkHintSeen();
+            if (State == GameState.Running && step == Step.StartScreen)
+            {
+                StartRun();
+            }
+        }
+
+        private void StartRun()
+        {
+            stage.enabled = true;
+            needsCountdown = false;
+            sounds.PlayStart();
+            ShowTower();
             StartSlab();
         }
 
@@ -218,35 +214,50 @@ namespace Khelvo.Games.TowerStack
             // Save before drawing, so closing the app at any moment keeps this slab.
             SaveGame();
             SetScore(rules.Score);
-            hud.ShowProgress(rules.Height, rules.Streak);
+            hud.ShowProgress(rules, save.bestScore);
             if (result.Kind == DropKind.Miss)
             {
-                tower.HideMoving();
-                skyCamera.Reveal();
-                SetStep(Step.Missing);
+                ShowMiss(result);
                 return;
             }
 
             tower.Add(result.Placed);
+            tower.FlashTop();
             skyCamera.Follow(tower.CenterY(rules.Height));
+            if (result.Kind == DropKind.Perfect)
+            {
+                effects.ShowRing(result.Placed, rules.Height);
+                hud.ShowPerfect(rules.Streak);
+                sounds.PlayPerfect();
+                Context.Haptics.Tap();
+            }
+            else
+            {
+                effects.DropPiece(result, rules.Height);
+                skyCamera.Shake(settings.Effects.cutShake);
+                sounds.PlayCut();
+            }
+
             StartSlab();
         }
 
-        private void EndGame()
+        private void ShowMiss(DropResult result)
         {
-            string details = $"Height {rules.Height}\nScore {rules.Score}\n"
-                + $"Best perfect streak {rules.BestStreak}";
-            if (rules.Score > bestScoreBefore)
-            {
-                details += "\n\nNew best!";
-            }
-
-            Finish(GameOutcome.Lose, details);
+            tower.HideMoving();
+            effects.DropPiece(result, rules.Level);
+            skyCamera.Shake(settings.Effects.missShake);
+            skyCamera.Reveal();
+            sounds.PlayMiss();
+            Context.Haptics.Strong();
+            SetStep(Step.Missing);
         }
+
+        private void EndGame() => Finish(GameOutcome.Lose, SkyWords.Result(rules.Height, rules.Score,
+            rules.BestStreak, theme.GetColor(ThemeColor.SecondaryText), theme.GetColor(ThemeColor.Text)));
 
         private void SaveGame()
         {
-            save.Record(rules, bestScoreBefore, PlaySeconds);
+            save.Record(rules, PlaySeconds);
             Context.Save.Write(TowerSave.Version, save);
         }
     }
