@@ -15,12 +15,12 @@ namespace Khelvo.Tests
         public void Situation_ShowsWhatAChaseNeeds()
         {
             var match = new HandCricketMatch(MatchFormat.Quick, Side.Cpu);
-            Assert.That(HandCricketText.Situation(match), Is.EqualTo("First innings  |  12 balls left"));
+            Assert.That(HandCricketText.Situation(match), Is.EqualTo("First innings · 12 balls left"));
             match.Play(1, 5);
             match.Play(2, 2);
-            Assert.That(HandCricketText.Situation(match), Is.EqualTo("Target 6  |  Need 6 from 12 balls"));
+            Assert.That(HandCricketText.Situation(match), Is.EqualTo("Target 6 · Need 6 from 12 balls"));
             match.Play(5, 1);
-            Assert.That(HandCricketText.Situation(match), Is.EqualTo("Target 6  |  Need 1 from 11 balls"));
+            Assert.That(HandCricketText.Situation(match), Is.EqualTo("Target 6 · Need 1 from 11 balls"));
         }
 
         [Test]

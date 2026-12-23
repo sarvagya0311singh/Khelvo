@@ -44,10 +44,6 @@ namespace Khelvo.Games.HandCricket
                 ? "This match will count as a loss."
                 : "There will be a new toss.";
 
-        public override string HomeWarning => IsMatchUnfinished
-            ? "Your match is saved. You can continue it later."
-            : null;
-
         private bool IsMatchUnfinished => session != null && !session.Match.IsOver;
 
         public override bool HandleBack()
@@ -143,6 +139,7 @@ namespace Khelvo.Games.HandCricket
         private void OpenSetup()
         {
             SetStep(Step.Message);
+            SetStatus(null, null);
             view.ShowToss();
             view.ShowMessage(string.Empty);
             setupPanel.Open(save.record, (CpuDifficulty)save.lastDifficulty, (MatchFormat)save.lastFormat);
@@ -320,7 +317,13 @@ namespace Khelvo.Games.HandCricket
             afterReveal();
         }
 
-        private void ShowMatch() => view.ShowMatch(session.Match, session.Difficulty);
+        private void ShowMatch()
+        {
+            HandCricketMatch match = session.Match;
+            view.ShowMatch(match, session.Difficulty);
+            SetStatus($"{match.ScoreOf(Side.Player).Runs} - {match.ScoreOf(Side.Cpu).Runs}",
+                $"You vs CPU ({session.Difficulty})");
+        }
 
         private void SaveAll()
         {

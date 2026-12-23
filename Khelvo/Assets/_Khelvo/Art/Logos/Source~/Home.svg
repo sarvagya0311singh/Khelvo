@@ -1,0 +1,4 @@
+<!-- Khelvo logo: back to lobby icon. Edit this file, then run export.swift. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<path d="M76 262 L256 96 L436 262 M122 226 V420 H214 V312 H298 V420 H390 V226" fill="none" stroke="#ffffff" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

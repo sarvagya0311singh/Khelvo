@@ -21,8 +21,8 @@ namespace Khelvo.Games.HandCricket
             }
 
             return match.IsSecondInnings
-                ? $"Target {match.Target}  |  Need {match.RunsNeeded} from {Count(match.BallsLeft, "ball")}"
-                : $"First innings  |  {Count(match.BallsLeft, "ball")} left";
+                ? $"Target {match.Target} · Need {match.RunsNeeded} from {Count(match.BallsLeft, "ball")}"
+                : $"First innings · {Count(match.BallsLeft, "ball")} left";
         }
 
         /// <summary>A few words about an unfinished match, for the lobby.</summary>
@@ -63,7 +63,7 @@ namespace Khelvo.Games.HandCricket
         {
             int index = (int)difficulty;
             return $"{difficulty}: {record.wins[index]} won, {record.losses[index]} lost, {record.draws[index]} drawn\n"
-                + $"Winning streak {record.currentStreak}  |  Best {record.bestStreak}";
+                + $"Winning streak {record.currentStreak} · Best {record.bestStreak}";
         }
 
         private static string FullScore(HandCricketMatch match, Side side)

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using Khelvo.Core;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -14,9 +13,8 @@ namespace Khelvo.App
     /// </summary>
     public sealed class GameShell : MonoBehaviour
     {
-        [SerializeField] private TMP_Text scoreText;
-        [SerializeField] private TMP_Text bestText;
-        [SerializeField] private Button pauseButton;
+        [SerializeField] private GameTopBar topBar;
+        [SerializeField] private ScreenFade fade;
         [SerializeField] private GameObject pauseMenu;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button restartButton;
@@ -35,10 +33,11 @@ namespace Khelvo.App
             pauseMenu.SetActive(false);
             confirmDialog.Close();
             resultScreen.Hide();
-            pauseButton.onClick.AddListener(Pause);
+            topBar.PausePressed += Pause;
+            topBar.HomePressed += GoHome;
             resumeButton.onClick.AddListener(Resume);
             restartButton.onClick.AddListener(() => AskFirst(game.RestartWarning, Restart));
-            homeButton.onClick.AddListener(() => AskFirst(game.HomeWarning, GoHome));
+            homeButton.onClick.AddListener(GoHome);
             resultScreen.PlayAgain += Restart;
             resultScreen.GoHome += GoHome;
 
@@ -51,15 +50,17 @@ namespace Khelvo.App
             }
 
             ApplyLook();
-            ShowScore(0);
+            ShowStatus();
             yield return SceneManager.LoadSceneAsync(definition.SceneName, LoadSceneMode.Additive);
 
             Scene gameScene = SceneManager.GetSceneByName(definition.SceneName);
             SceneManager.SetActiveScene(gameScene);
             game = FindGame(gameScene);
-            game.ScoreChanged += ShowScore;
+            game.ScoreChanged += _ => ShowStatus();
+            game.StatusChanged += ShowStatus;
             game.Finished += OnFinished;
             game.StartGame(AppSession.CreateContext(definition));
+            fade.Open();
         }
 
         private void Update()
@@ -106,17 +107,15 @@ namespace Khelvo.App
         // Only this game's visit changes: the scene is loaded fresh for the next game.
         private void ApplyLook()
         {
-            scoreText.gameObject.SetActive(!definition.ShowsOwnScore);
-            bestText.gameObject.SetActive(!definition.ShowsOwnScore);
-            if (definition.Theme == null)
+            if (definition.Theme != null)
             {
-                return;
+                foreach (ThemedGraphic graphic in GetComponentsInChildren<ThemedGraphic>(true))
+                {
+                    graphic.Use(definition.Theme);
+                }
             }
 
-            foreach (ThemedGraphic graphic in GetComponentsInChildren<ThemedGraphic>(true))
-            {
-                graphic.Use(definition.Theme);
-            }
+            topBar.SetAccent(definition.AccentColor);
         }
 
         private static MiniGame FindGame(Scene scene)
@@ -172,7 +171,7 @@ namespace Khelvo.App
 
         private void GoHome()
         {
-            if (isLeaving)
+            if (isLeaving || game == null)
             {
                 return;
             }
@@ -180,7 +179,7 @@ namespace Khelvo.App
             isLeaving = true;
             SaveBestScore();
             game.QuitGame();
-            SceneManager.LoadScene(SceneNames.Home);
+            fade.Close(() => SceneManager.LoadScene(SceneNames.Home));
         }
 
         private void OnFinished(GameResult result)
@@ -192,10 +191,21 @@ namespace Khelvo.App
         private void SaveBestScore() => 
             AppSession.Profile.SubmitScore(definition.Id, game.Score, definition.RecordsVersion);
 
-        private void ShowScore(int score)
+        private void ShowStatus()
         {
-            scoreText.text = score.ToString();
-            bestText.text = $"Best {Mathf.Max(score, BestScore)}";
+            if (game != null && game.Status != null)
+            {
+                topBar.Show(game.Status, game.SmallStatus);
+            }
+            else if (definition.Type == GameType.VsCpu)
+            {
+                topBar.Show(definition.DisplayName, "vs CPU");
+            }
+            else
+            {
+                int score = game != null ? game.Score : 0;
+                topBar.Show(GameCardInfo.Number(score), $"Best {GameCardInfo.Number(Mathf.Max(score, BestScore))}");
+            }
         }
     }
 }

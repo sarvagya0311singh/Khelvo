@@ -13,6 +13,7 @@ namespace Khelvo.Games.HandCricket
         [SerializeField, Tooltip("Quick, Classic.")] private ChoiceButton[] formatButtons;
         [SerializeField] private TMP_Text recordText;
         [SerializeField] private Button startButton;
+        [SerializeField, Tooltip("Parts of the match that must not show through.")] private GameObject[] hiddenBehind;
 
         private HandCricketRecord record;
         private CpuDifficulty difficulty;
@@ -25,11 +26,20 @@ namespace Khelvo.Games.HandCricket
             record = playerRecord;
             difficulty = lastDifficulty;
             format = lastFormat;
-            gameObject.SetActive(true);
+            SetShown(true);
             Refresh();
         }
 
-        public void Close() => gameObject.SetActive(false);
+        public void Close() => SetShown(false);
+
+        private void SetShown(bool isShown)
+        {
+            gameObject.SetActive(isShown);
+            foreach (GameObject part in hiddenBehind)
+            {
+                part.SetActive(!isShown);
+            }
+        }
 
         private void Awake()
         {

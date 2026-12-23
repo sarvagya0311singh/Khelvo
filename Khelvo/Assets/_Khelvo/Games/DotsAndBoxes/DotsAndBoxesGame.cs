@@ -40,10 +40,6 @@ namespace Khelvo.Games.DotsAndBoxes
                 ? "This match will count as a loss."
                 : "You will choose the settings again.";
 
-        public override string HomeWarning => IsMatchUnfinished
-            ? "Your match is saved. You can continue it later."
-            : null;
-
         private bool IsMatchUnfinished => session != null && !session.Match.IsOver;
 
         public override bool HandleBack()
@@ -135,6 +131,7 @@ namespace Khelvo.Games.DotsAndBoxes
         private void OpenSetup()
         {
             SetStep(Step.Message);
+            SetStatus(null, null);
             view.Close();
             setupPanel.Open(save);
         }
@@ -295,6 +292,8 @@ namespace Khelvo.Games.DotsAndBoxes
         {
             SetScore(session.Match.ScoreOf(Side.Player));
             view.Show(session.Match, session.Difficulty);
+            SetStatus($"{session.Match.ScoreOf(Side.Player)} - {session.Match.ScoreOf(Side.Cpu)}",
+                $"You vs CPU ({session.Difficulty})");
         }
 
         private void SaveAll()

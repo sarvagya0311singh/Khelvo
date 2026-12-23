@@ -76,27 +76,10 @@ namespace Khelvo.Tests
             {
                 bool isSkyStack = game.Id == "tower-stack";
                 Assert.That(game.Theme != null, Is.EqualTo(isSkyStack), game.name);
-                Assert.That(game.ShowsOwnScore, Is.EqualTo(isSkyStack), game.name);
                 Assert.That(game.RecordsVersion, Is.EqualTo(isSkyStack ? 2 : 1), game.name);
             }
 
             Assert.That(catalogue.Games.Single(game => game.Id == "tower-stack").DisplayName, Is.EqualTo("Sky Stack"));
-        }
-
-        [Test]
-        public void SharedTheme_ChangesNoFontsOrPictures()
-        {
-            var shared = AssetDatabase.LoadAssetAtPath<KhelvoTheme>("Assets/_Khelvo/Settings/KhelvoTheme.asset");
-            foreach (ThemeTextSize size in Enum.GetValues(typeof(ThemeTextSize)))
-            {
-                Assert.That(shared.GetTextLook(size, false).font == null, Is.True);
-                Assert.That(shared.GetTextLook(size, true).font == null, Is.True);
-            }
-
-            foreach (ThemeColor color in Enum.GetValues(typeof(ThemeColor)))
-            {
-                Assert.That(shared.GetSprite(color) == null, Is.True);
-            }
         }
     }
 }

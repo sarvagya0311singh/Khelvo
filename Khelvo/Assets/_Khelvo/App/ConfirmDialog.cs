@@ -11,6 +11,7 @@ namespace Khelvo.App
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button yesButton;
         [SerializeField] private Button cancelButton;
+        [SerializeField, Tooltip("The message below this one, so that its edges do not show.")] private GameObject hiddenBehind;
 
         private Action confirmed;
 
@@ -20,10 +21,16 @@ namespace Khelvo.App
         {
             messageText.text = message;
             confirmed = onConfirmed;
-            gameObject.SetActive(true);
+            SetShown(true);
         }
 
-        public void Close() => gameObject.SetActive(false);
+        public void Close() => SetShown(false);
+
+        private void SetShown(bool isShown)
+        {
+            gameObject.SetActive(isShown);
+            hiddenBehind.SetActive(!isShown);
+        }
 
         private void Awake()
         {

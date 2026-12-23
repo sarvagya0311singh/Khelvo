@@ -8,6 +8,7 @@ namespace Khelvo.App
     /// <summary>Sound and vibration switches, and the way to the credits.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
+        [SerializeField] private KhelvoTheme theme;
         [SerializeField] private Button soundButton;
         [SerializeField] private TMP_Text soundText;
         [SerializeField] private Button vibrationButton;
@@ -67,8 +68,14 @@ namespace Khelvo.App
 
         private void Refresh()
         {
-            soundText.text = Profile.SoundOn ? "Sound: On" : "Sound: Off";
-            vibrationText.text = Profile.VibrationOn ? "Vibration: On" : "Vibration: Off";
+            ShowSwitch(soundText, "Sound", Profile.SoundOn);
+            ShowSwitch(vibrationText, "Vibration", Profile.VibrationOn);
+        }
+
+        private void ShowSwitch(TMP_Text label, string title, bool isOn)
+        {
+            label.text = $"{title}: {(isOn ? "On" : "Off")}";
+            label.color = theme.GetColor(isOn ? ThemeColor.Accent : ThemeColor.SecondaryText);
         }
     }
 }

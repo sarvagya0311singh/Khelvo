@@ -10,6 +10,7 @@ namespace Khelvo.Core
     public abstract class MiniGame : MonoBehaviour
     {
         public event Action<int> ScoreChanged;
+        public event Action StatusChanged;
         public event Action<GameResult> Finished;
 
         public GameState State { get; private set; } = GameState.NotStarted;
@@ -21,8 +22,9 @@ namespace Khelvo.Core
         /// <summary>If not null, the pause menu asks this question before restarting.</summary>
         public virtual string RestartWarning => null;
 
-        /// <summary>If not null, the pause menu asks this question before going Home.</summary>
-        public virtual string HomeWarning => null;
+        /// <summary>The words in the middle of the top bar, or null to show the app's own.</summary>
+        public string Status { get; private set; }
+        public string SmallStatus { get; private set; }
 
         protected GameContext Context { get; private set; }
 
@@ -116,6 +118,17 @@ namespace Khelvo.Core
         {
             Score = score;
             ScoreChanged?.Invoke(score);
+        }
+
+        /// <summary>
+        /// Puts the game's own words in the top bar, such as "5 - 3" over "You vs CPU". Without this, or
+        /// with null, the bar shows score and best for a solo game, and the name for a CPU game.
+        /// </summary>
+        protected void SetStatus(string status, string smallStatus)
+        {
+            Status = status;
+            SmallStatus = smallStatus;
+            StatusChanged?.Invoke();
         }
 
         /// <param name="details">Optional lines for the result screen, shown instead of score and best.</param>

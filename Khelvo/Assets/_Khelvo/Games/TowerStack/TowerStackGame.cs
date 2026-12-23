@@ -128,7 +128,7 @@ namespace Khelvo.Games.TowerStack
         {
             clock.Reset();
             hud.ClearMessages();
-            hud.ShowProgress(rules, save.bestScore);
+            hud.ShowProgress(rules);
             hud.ShowStartScreen(false);
             effects.Clear();
             tower.ShowTower(rules);
@@ -214,7 +214,7 @@ namespace Khelvo.Games.TowerStack
             // Save before drawing, so closing the app at any moment keeps this slab.
             SaveGame();
             SetScore(rules.Score);
-            hud.ShowProgress(rules, save.bestScore);
+            hud.ShowProgress(rules);
             if (result.Kind == DropKind.Miss)
             {
                 ShowMiss(result);

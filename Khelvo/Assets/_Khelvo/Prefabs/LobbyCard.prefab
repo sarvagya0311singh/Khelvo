@@ -32,7 +32,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.06, y: 0.875}
   m_AnchorMax: {x: 0.94, y: 0.965}
@@ -152,9 +152,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b40073c53427b4b3d8b3a0ff671db577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.ThemedGraphic
-  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  theme: {fileID: 11400000, guid: 39b23a29d06d84521ad3bf1af706e805, type: 2}
   color: 2
   textSize: 4
+  fontOnly: 0
 --- !u!1 &1415010634964306119
 GameObject:
   m_ObjectHideFlags: 0
@@ -187,7 +188,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5353008592903983254}
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.14, y: 0.045}
   m_AnchorMax: {x: 0.86, y: 0.14}
@@ -384,9 +385,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b40073c53427b4b3d8b3a0ff671db577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.ThemedGraphic
-  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  theme: {fileID: 11400000, guid: 39b23a29d06d84521ad3bf1af706e805, type: 2}
   color: 5
   textSize: 4
+  fontOnly: 0
 --- !u!1 &2297406779944406075
 GameObject:
   m_ObjectHideFlags: 0
@@ -419,7 +421,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.655}
   m_AnchorMax: {x: 0.98, y: 0.655}
@@ -510,7 +512,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -567,9 +569,67 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b40073c53427b4b3d8b3a0ff671db577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.ThemedGraphic
-  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  theme: {fileID: 11400000, guid: 39b23a29d06d84521ad3bf1af706e805, type: 2}
   color: 7
   textSize: 2
+  fontOnly: 0
+--- !u!1 &3178461090381908248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9009688083091216644}
+  - component: {fileID: 5522988432572997042}
+  m_Layer: 5
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &9009688083091216644
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3178461090381908248}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6646948167970583786}
+  - {fileID: 2489374351740536258}
+  - {fileID: 1815955474098694586}
+  - {fileID: 4958123920029401860}
+  - {fileID: 7861364498984149427}
+  - {fileID: 7802793131220353912}
+  - {fileID: 9182679345872660852}
+  - {fileID: 5392814430637616407}
+  m_Father: {fileID: 8740890099349896139}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &5522988432572997042
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3178461090381908248}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4401803285048068834
 GameObject:
   m_ObjectHideFlags: 0
@@ -602,7 +662,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.22, y: 0.655}
   m_AnchorMax: {x: 0.78, y: 0.655}
@@ -672,6 +732,7 @@ GameObject:
   - component: {fileID: 8740890099349896139}
   - component: {fileID: 5574873791991059703}
   - component: {fileID: 4177882376028453040}
+  - component: {fileID: 98963736116823531}
   m_Layer: 5
   m_Name: LobbyCard
   m_TagString: Untagged
@@ -692,14 +753,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6646948167970583786}
-  - {fileID: 2489374351740536258}
-  - {fileID: 1815955474098694586}
-  - {fileID: 4958123920029401860}
-  - {fileID: 7861364498984149427}
-  - {fileID: 7802793131220353912}
-  - {fileID: 9182679345872660852}
-  - {fileID: 5392814430637616407}
+  - {fileID: 9009688083091216644}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -726,7 +780,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -764,6 +818,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Khelvo.App::Khelvo.App.LobbyCard
   button: {fileID: 5574873791991059703}
+  motion: {fileID: 98963736116823531}
   logo: {fileID: 8675639374734981645}
   glow: {fileID: 7797151395901875751}
   accented:
@@ -774,6 +829,25 @@ MonoBehaviour:
   nameText: {fileID: 5795568823981134549}
   detailText: {fileID: 5907372548200116874}
   continueMark: {fileID: 1415010634964306119}
+--- !u!114 &98963736116823531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4828078713470784652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7d64a3c3e06c49e2bd771527b42a0eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Khelvo.App::Khelvo.App.CardMotion
+  visual: {fileID: 9009688083091216644}
+  group: {fileID: 5522988432572997042}
+  edge: {fileID: 669876252894243993}
+  riseDistance: 60
+  pressedScale: 0.96
+  pressedLight: 0.6
+  pressSeconds: 0.08
 --- !u!1 &5123332117960095398
 GameObject:
   m_ObjectHideFlags: 0
@@ -806,7 +880,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.05, y: 0.165}
   m_AnchorMax: {x: 0.95, y: 0.265}
@@ -926,9 +1000,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b40073c53427b4b3d8b3a0ff671db577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.ThemedGraphic
-  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  theme: {fileID: 11400000, guid: 39b23a29d06d84521ad3bf1af706e805, type: 2}
   color: 3
   textSize: 6
+  fontOnly: 0
 --- !u!1 &9147243911273587453
 GameObject:
   m_ObjectHideFlags: 0
@@ -961,7 +1036,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.09, y: 0.265}
   m_AnchorMax: {x: 0.91, y: 0.465}
@@ -1081,9 +1156,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b40073c53427b4b3d8b3a0ff671db577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.ThemedGraphic
-  theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
+  theme: {fileID: 11400000, guid: 39b23a29d06d84521ad3bf1af706e805, type: 2}
   color: 2
   textSize: 5
+  fontOnly: 0
 --- !u!1 &9200174285795001333
 GameObject:
   m_ObjectHideFlags: 0
@@ -1115,7 +1191,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8740890099349896139}
+  m_Father: {fileID: 9009688083091216644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}

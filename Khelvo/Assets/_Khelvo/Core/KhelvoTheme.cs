@@ -41,16 +41,18 @@ namespace Khelvo.Core
         [SerializeField, Min(1f)] private float bodyFontSize = 54f;
         [SerializeField, Min(1f)] private float captionFontSize = 40f;
 
-        [Header("Optional look, used by games with their own theme. Empty means no change.")]
+        [Header("Fonts and pictures. Empty means no change.")]
         [SerializeField, Tooltip("Titles and headings.")] private TextLook headingLook = new TextLook();
         [SerializeField] private TextLook bodyLook = new TextLook();
         [SerializeField] private TextLook captionLook = new TextLook();
         [SerializeField, Tooltip("Small names and values.")] private TextLook labelLook = new TextLook();
         [SerializeField, Tooltip("Names of games.")] private TextLook nameLook = new TextLook();
+        [SerializeField, Tooltip("Big scores and short messages.")] private TextLook numberLook = new TextLook();
         [SerializeField] private TextLook buttonLook = new TextLook();
         [SerializeField, Tooltip("Drawn over the whole screen, behind a message.")] private Sprite overlaySprite;
         [SerializeField, Tooltip("Buttons in the accent colour.")] private Sprite mainButtonSprite;
         [SerializeField, Tooltip("All other buttons.")] private Sprite quietButtonSprite;
+        [SerializeField, Tooltip("Message boxes.")] private Sprite panelSprite;
 
         public Color BackgroundColor => backgroundColor;
         public Color TitleColor => titleColor;
@@ -80,7 +82,8 @@ namespace Khelvo.Core
             switch (size)
             {
                 case ThemeTextSize.Title: return titleFontSize;
-                case ThemeTextSize.Heading: return headingFontSize;
+                case ThemeTextSize.Heading:
+                case ThemeTextSize.Number: return headingFontSize;
                 case ThemeTextSize.Body:
                 case ThemeTextSize.Name:
                 case ThemeTextSize.Detail: return bodyFontSize;
@@ -105,6 +108,7 @@ namespace Khelvo.Core
                 case ThemeTextSize.Caption: return captionLook;
                 case ThemeTextSize.Label: return labelLook;
                 case ThemeTextSize.Name: return nameLook;
+                case ThemeTextSize.Number: return numberLook;
                 default: return headingLook;
             }
         }
@@ -117,6 +121,7 @@ namespace Khelvo.Core
                 case ThemeColor.Overlay: return overlaySprite;
                 case ThemeColor.Accent: return mainButtonSprite;
                 case ThemeColor.EmptyCell: return quietButtonSprite;
+                case ThemeColor.Surface: return panelSprite;
                 default: return null;
             }
         }

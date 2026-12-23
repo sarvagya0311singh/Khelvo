@@ -17,6 +17,8 @@ namespace Khelvo.Games.NumberMerge
         [SerializeField, Range(0.01f, 0.2f), Tooltip("Swipe length needed, as a part of the screen width.")]
         private float minSwipe = 0.05f;
 
+        [SerializeField, Tooltip("Swipes that start outside it, such as on the top bar, are ignored.")] private RectTransform area;
+
         private readonly SwipeDetector detector = new SwipeDetector();
 
         public event Action<MoveDirection> Swiped;
@@ -38,8 +40,7 @@ namespace Khelvo.Games.NumberMerge
             detector.Clear();
         }
 
-        private void OnFingerDown(Finger finger) =>
-            detector.Press(finger.index, finger.screenPosition.x, finger.screenPosition.y);
+        private void OnFingerDown(Finger finger) => Press(finger.index, finger.screenPosition);
 
         private void OnFingerMove(Finger finger) => Track(finger.index, finger.screenPosition);
 
@@ -47,6 +48,14 @@ namespace Khelvo.Games.NumberMerge
         {
             Track(finger.index, finger.screenPosition);
             detector.Release(finger.index);
+        }
+
+        private void Press(int id, Vector2 position)
+        {
+            if (RectTransformUtility.RectangleContainsScreenPoint(area, position))
+            {
+                detector.Press(id, position.x, position.y);
+            }
         }
 
         private void Track(int id, Vector2 position)
@@ -67,7 +76,7 @@ namespace Khelvo.Games.NumberMerge
                 Vector2 position = mouse.position.ReadValue();
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
-                    detector.Press(MouseId, position.x, position.y);
+                    Press(MouseId, position);
                 }
 
                 Track(MouseId, position);

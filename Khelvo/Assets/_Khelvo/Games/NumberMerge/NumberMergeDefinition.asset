@@ -20,5 +20,4 @@ MonoBehaviour:
   type: 0
   cardReader: {fileID: 11400000, guid: 6755a74f0123548479589587e4070166, type: 2}
   theme: {fileID: 0}
-  showsOwnScore: 0
   recordsVersion: 1

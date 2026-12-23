@@ -20,6 +20,7 @@ namespace Khelvo.App
         [SerializeField] private GameObject exitDialog;
         [SerializeField] private Button exitButton;
         [SerializeField] private Button stayButton;
+        [SerializeField] private ScreenFade fade;
 
         private bool isOpeningGame;
 
@@ -39,16 +40,17 @@ namespace Khelvo.App
             {
                 var entry = new LobbyEntry(game, AppSession.ReadCard(game));
                 entries.Add(entry);
-                Instantiate(cardPrefab, cardList).Show(entry, () => OpenGame(entry.Game));
+                Instantiate(cardPrefab, cardList).Show(entry, entries.Count, () => OpenGame(entry.Game));
             }
 
             LobbyEntry unfinished = LobbyEntry.FindToContinue(entries, AppSession.Profile.RecentGames);
             continueCard.Show(unfinished, () => OpenGame(unfinished.Game));
+            fade.Open();
         }
 
         private void Update()
         {
-            if (!BackInput.WasPressed)
+            if (!BackInput.WasPressed || isOpeningGame)
             {
                 return;
             }
@@ -73,7 +75,7 @@ namespace Khelvo.App
             isOpeningGame = true;
             AppSession.SelectedGame = game;
             AppSession.Profile.MarkOpened(game.Id);
-            SceneManager.LoadScene(SceneNames.GameShell);
+            fade.Close(() => SceneManager.LoadScene(SceneNames.GameShell));
         }
     }
 }

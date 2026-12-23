@@ -8,6 +8,7 @@ namespace Khelvo.Core
         Caption,
         Label,
         Name,
-        Detail
+        Detail,
+        Number
     }
 }

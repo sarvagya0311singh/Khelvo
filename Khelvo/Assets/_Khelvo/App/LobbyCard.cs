@@ -10,6 +10,7 @@ namespace Khelvo.App
     public sealed class LobbyCard : MonoBehaviour
     {
         [SerializeField] private Button button;
+        [SerializeField] private CardMotion motion;
         [SerializeField] private Image logo;
         [SerializeField] private Image glow;
         [SerializeField, Tooltip("Everything else that takes the game's own colour.")] private Graphic[] accented;
@@ -18,7 +19,7 @@ namespace Khelvo.App
         [SerializeField] private TMP_Text detailText;
         [SerializeField] private GameObject continueMark;
 
-        public void Show(LobbyEntry entry, Action onChosen)
+        public void Show(LobbyEntry entry, int order, Action onChosen)
         {
             GameDefinition game = entry.Game;
             logo.sprite = game.Logo;
@@ -31,6 +32,7 @@ namespace Khelvo.App
                 graphic.color = game.AccentColor;
             }
 
+            motion.Begin(order, game.AccentColor);
             Color light = game.AccentColor;
             light.a = glow.color.a;
             glow.color = light;

@@ -9,6 +9,7 @@ namespace Khelvo.App
     public sealed class ContinueCard : MonoBehaviour
     {
         [SerializeField] private Button button;
+        [SerializeField] private CardMotion motion;
         [SerializeField] private Image logo;
         [SerializeField, Tooltip("Everything that takes the game's own colour.")] private Graphic[] accented;
         [SerializeField] private TMP_Text nameText;
@@ -31,6 +32,7 @@ namespace Khelvo.App
                 graphic.color = entry.Game.AccentColor;
             }
 
+            motion.Begin(0, entry.Game.AccentColor);
             button.onClick.AddListener(() => onChosen());
         }
     }

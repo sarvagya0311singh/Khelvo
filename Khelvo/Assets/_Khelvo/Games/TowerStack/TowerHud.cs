@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Khelvo.Games.TowerStack
 {
-    /// <summary>The words over the game: the four values, "PERFECT", the countdown and the start screen.</summary>
+    /// <summary>The words over the game: height and streak, "PERFECT", the countdown and the start screen.</summary>
     public sealed class TowerHud : MonoBehaviour
     {
         // The spec's sizes are for a phone 375 wide. Our screens are 1080 wide.
@@ -20,8 +20,6 @@ namespace Khelvo.Games.TowerStack
         [SerializeField] private Image streakChip;
         [SerializeField] private Sprite normalChip;
         [SerializeField] private Sprite hotChip;
-        [SerializeField] private TMP_Text scoreText;
-        [SerializeField] private TMP_Text bestText;
         [SerializeField] private TMP_Text perfectText;
         [SerializeField] private TMP_Text countdownText;
         [SerializeField] private GameObject startScreen;
@@ -33,11 +31,9 @@ namespace Khelvo.Games.TowerStack
 
         public event Action StartPressed;
 
-        public void ShowProgress(TowerRules rules, int bestScore)
+        public void ShowProgress(TowerRules rules)
         {
             heightText.text = rules.Height.ToString();
-            scoreText.text = rules.Score.ToString();
-            bestText.text = bestScore.ToString();
             streakText.text = SkyWords.Streak(rules.Streak);
             bool isHot = rules.Streak >= settings.Rules.perfectsToGrow;
             streakChip.sprite = isHot ? hotChip : normalChip;
