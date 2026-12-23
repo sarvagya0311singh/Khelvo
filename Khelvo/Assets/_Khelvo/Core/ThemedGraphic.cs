@@ -54,6 +54,11 @@ namespace Khelvo.Core
             {
                 text.fontSize = look.size;
             }
+
+            if (text.enableAutoSizing)
+            {
+                text.fontSizeMax = text.fontSize;
+            }
         }
 
         private void ApplySprite(Image image)

@@ -46,6 +46,7 @@ namespace Khelvo.Core
         [SerializeField] private TextLook bodyLook = new TextLook();
         [SerializeField] private TextLook captionLook = new TextLook();
         [SerializeField, Tooltip("Small names and values.")] private TextLook labelLook = new TextLook();
+        [SerializeField, Tooltip("Names of games.")] private TextLook nameLook = new TextLook();
         [SerializeField] private TextLook buttonLook = new TextLook();
         [SerializeField, Tooltip("Drawn over the whole screen, behind a message.")] private Sprite overlaySprite;
         [SerializeField, Tooltip("Buttons in the accent colour.")] private Sprite mainButtonSprite;
@@ -80,7 +81,9 @@ namespace Khelvo.Core
             {
                 case ThemeTextSize.Title: return titleFontSize;
                 case ThemeTextSize.Heading: return headingFontSize;
-                case ThemeTextSize.Body: return bodyFontSize;
+                case ThemeTextSize.Body:
+                case ThemeTextSize.Name:
+                case ThemeTextSize.Detail: return bodyFontSize;
                 case ThemeTextSize.Caption:
                 case ThemeTextSize.Label: return captionFontSize;
                 default: throw new ArgumentOutOfRangeException(nameof(size));
@@ -89,16 +92,19 @@ namespace Khelvo.Core
 
         public TextLook GetTextLook(ThemeTextSize size, bool isOnButton)
         {
-            if (isOnButton)
+            // The words on a button use the body size. A card is a button too, and uses the detail size.
+            if (isOnButton && size == ThemeTextSize.Body)
             {
                 return buttonLook;
             }
 
             switch (size)
             {
-                case ThemeTextSize.Body: return bodyLook;
+                case ThemeTextSize.Body:
+                case ThemeTextSize.Detail: return bodyLook;
                 case ThemeTextSize.Caption: return captionLook;
                 case ThemeTextSize.Label: return labelLook;
+                case ThemeTextSize.Name: return nameLook;
                 default: return headingLook;
             }
         }

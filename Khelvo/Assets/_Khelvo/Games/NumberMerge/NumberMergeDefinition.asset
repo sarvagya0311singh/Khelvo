@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.GameDefinition
   id: number-merge
   displayName: Number Merge
-  icon: {fileID: 21300000, guid: a5ff020438e984954aeed3da6cd70c56, type: 3}
+  logo: {fileID: 21300000, guid: 0bd5ebf124a684aab81e3acea350aa1f, type: 3}
+  accentColor: {r: 1, g: 0.78431374, b: 0.34117648, a: 1}
   sceneName: NumberMerge
   type: 0
+  cardReader: {fileID: 11400000, guid: 6755a74f0123548479589587e4070166, type: 2}
+  theme: {fileID: 0}
+  showsOwnScore: 0
+  recordsVersion: 1

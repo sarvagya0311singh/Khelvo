@@ -43,6 +43,10 @@ namespace Khelvo.App
             return new GameContext(game.Id, Saves, player, haptics, SelectedDifficulty);
         }
 
+        /// <summary>The player's progress in a game, for the lobby.</summary>
+        public static GameCardInfo ReadCard(GameDefinition game) => game.CardReader.Read(
+            new GameSaveSlot(Saves, game.Id), Profile.GetBestScore(game.Id, game.RecordsVersion));
+
         private static void ApplySound() => AudioListener.volume = profile.SoundOn ? 1f : 0f;
     }
 }

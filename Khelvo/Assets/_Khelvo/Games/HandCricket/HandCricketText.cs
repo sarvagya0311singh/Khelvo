@@ -25,6 +25,19 @@ namespace Khelvo.Games.HandCricket
                 : $"First innings  |  {Count(match.BallsLeft, "ball")} left";
         }
 
+        /// <summary>A few words about an unfinished match, for the lobby.</summary>
+        public static string Unfinished(HandCricketMatch match)
+        {
+            string ballsLeft = Count(match.BallsLeft, "ball");
+            if (!match.IsSecondInnings)
+            {
+                return $"First innings, {ballsLeft} left";
+            }
+
+            string chaser = match.Batter == Side.Player ? "Need" : "CPU needs";
+            return $"{chaser} {match.RunsNeeded} from {ballsLeft}";
+        }
+
         public static string Ball(CompletedBall ball) => ball.IsWicket ? "OUT!" : Count(ball.Runs, "run");
 
         public static string Break(HandCricketMatch match)

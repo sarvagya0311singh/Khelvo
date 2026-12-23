@@ -9,7 +9,7 @@ namespace Khelvo.Games.NumberMerge
     /// <summary>Connects the rules, the board on screen, the swipes and the save file.</summary>
     public sealed class NumberMergeGame : MiniGame
     {
-        private const int SaveVersion = 1;
+        public const int SaveVersion = 1;
 
         [SerializeField] private BoardView board;
         [SerializeField] private SwipeInput swipeInput;

@@ -25,7 +25,9 @@ namespace Khelvo.Tests
                 Assert.That(game, Is.Not.Null, "The catalogue has an empty row.");
                 Assert.That(game.Id, Does.Match("^[a-z0-9-]+$"), game.name);
                 Assert.That(game.DisplayName, Is.Not.Empty, game.name);
-                Assert.That(game.Icon, Is.Not.Null, game.name);
+                Assert.That(game.Logo, Is.Not.Null, game.name);
+                Assert.That(game.CardReader, Is.Not.Null, game.name);
+                Assert.That(game.AccentColor, Is.Not.EqualTo(Color.white), game.name);
             }
 
             Assert.That(Games.Select(game => game.Id), Is.Unique);

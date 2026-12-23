@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Khelvo.Core::Khelvo.Core.GameDefinition
   id: tower-stack
   displayName: Sky Stack
-  icon: {fileID: 21300000, guid: 76f7e9ef9e0ec4cec8f46879c1bd0f96, type: 3}
+  logo: {fileID: 21300000, guid: acf91bb8f93864cd88c9d94ed2ac961a, type: 3}
+  accentColor: {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
   sceneName: TowerStack
   type: 0
+  cardReader: {fileID: 11400000, guid: 1b714df6b8a7447a3be3f34fc1d64963, type: 2}
   theme: {fileID: 11400000, guid: fab43556b4a5844f6aff76e0fd03d74e, type: 2}
   showsOwnScore: 1
   recordsVersion: 2

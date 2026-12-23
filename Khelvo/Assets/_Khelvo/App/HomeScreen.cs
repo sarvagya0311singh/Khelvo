@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Khelvo.Core;
 using TMPro;
 using UnityEngine;
@@ -6,12 +7,13 @@ using UnityEngine.UI;
 
 namespace Khelvo.App
 {
-    /// <summary>Shows a card for each game in the catalogue, plus settings and the exit question.</summary>
+    /// <summary>The lobby: a card for each game in the catalogue, the game to continue, settings and the exit question.</summary>
     public sealed class HomeScreen : MonoBehaviour
     {
         [SerializeField] private GameCatalogue catalogue;
-        [SerializeField] private GameCard cardPrefab;
+        [SerializeField] private LobbyCard cardPrefab;
         [SerializeField] private RectTransform cardList;
+        [SerializeField] private ContinueCard continueCard;
         [SerializeField] private TMP_Text versionText;
         [SerializeField] private Button settingsButton;
         [SerializeField] private SettingsPanel settingsPanel;
@@ -21,7 +23,8 @@ namespace Khelvo.App
 
         private bool isOpeningGame;
 
-        private void Awake()
+        // Not Awake, so that the theme has already coloured everything and the cards can add their own colour.
+        private void Start()
         {
             versionText.text = $"v{Application.version}";
             settingsPanel.Close();
@@ -31,12 +34,16 @@ namespace Khelvo.App
             exitButton.onClick.AddListener(Application.Quit);
             stayButton.onClick.AddListener(() => exitDialog.SetActive(false));
 
+            var entries = new List<LobbyEntry>();
             foreach (GameDefinition game in catalogue.Games)
             {
-                GameDefinition chosen = game;
-                GameCard card = Instantiate(cardPrefab, cardList);
-                card.Show(game, AppSession.Profile.GetBestScore(game.Id, game.RecordsVersion), () => OpenGame(chosen));
+                var entry = new LobbyEntry(game, AppSession.ReadCard(game));
+                entries.Add(entry);
+                Instantiate(cardPrefab, cardList).Show(entry, () => OpenGame(entry.Game));
             }
+
+            LobbyEntry unfinished = LobbyEntry.FindToContinue(entries, AppSession.Profile.RecentGames);
+            continueCard.Show(unfinished, () => OpenGame(unfinished.Game));
         }
 
         private void Update()
@@ -65,6 +72,7 @@ namespace Khelvo.App
 
             isOpeningGame = true;
             AppSession.SelectedGame = game;
+            AppSession.Profile.MarkOpened(game.Id);
             SceneManager.LoadScene(SceneNames.GameShell);
         }
     }

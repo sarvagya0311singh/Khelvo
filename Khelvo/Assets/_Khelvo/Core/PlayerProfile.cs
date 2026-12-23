@@ -63,6 +63,21 @@ namespace Khelvo.Core
             return true;
         }
 
+        /// <summary>The games the player has opened, the latest first.</summary>
+        public IReadOnlyList<string> RecentGames => data.recentGames;
+
+        public void MarkOpened(string gameId)
+        {
+            if (data.recentGames.Count > 0 && data.recentGames[0] == gameId)
+            {
+                return;
+            }
+
+            data.recentGames.Remove(gameId);
+            data.recentGames.Insert(0, gameId);
+            Save();
+        }
+
         public bool HasSeenHint(string gameId) => data.seenHints.Contains(gameId);
 
         public void MarkHintSeen(string gameId)
@@ -75,7 +90,7 @@ namespace Khelvo.Core
         }
 
         private static bool IsValid(ProfileData loaded) =>
-            loaded.bestScores != null && loaded.seenHints != null
+            loaded.bestScores != null && loaded.seenHints != null && loaded.recentGames != null
             && loaded.bestScores.TrueForAll(best => best != null && best.score >= 0);
 
         private BestScore FindBest(string gameId) => data.bestScores.Find(best => best.gameId == gameId);
@@ -101,6 +116,7 @@ namespace Khelvo.Core
             public bool vibrationOn = true;
             public List<BestScore> bestScores = new List<BestScore>();
             public List<string> seenHints = new List<string>();
+            public List<string> recentGames = new List<string>();
         }
 
         [Serializable]
